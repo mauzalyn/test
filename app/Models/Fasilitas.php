@@ -1,5 +1,4 @@
 <?php
-// app/Models/Fasilitas.php
 
 namespace App\Models;
 

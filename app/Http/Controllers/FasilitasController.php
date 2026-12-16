@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/FasilitasController.php
 
 namespace App\Http\Controllers;
 

@@ -1,5 +1,4 @@
 <?php
-// app/Http/Controllers/PetugasController.php
 
 namespace App\Http\Controllers;
 

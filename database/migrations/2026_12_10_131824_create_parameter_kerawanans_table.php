@@ -12,5 +12,5 @@ return new class extends Migration {
     $table->timestamps();
 });
     }
-    public function down(): void { Schema::dropIfExists('parameter_kerawanan'); }
+    public function down(): void { Schema::dropIfExists('parameter_kerawanans'); }
 };
