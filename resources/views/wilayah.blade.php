@@ -28,7 +28,7 @@ main>form.fw{padding:24px}
 .fw .fw-bantu{display:block;margin-bottom:12px;font-size:12px;color:#64708a}
 .fw .fw-err{margin-bottom:10px;font-size:12px;color:#b91c1c}
 .fw .tidak-valid{border-color:#dc2626}
-.fw .fw-satuan{position:relative}
+.fw .fw-satuan{position:relative;max-width:220px}
 .fw .fw-satuan input{padding-right:48px}
 .fw .fw-satuan span{position:absolute;right:14px;top:10px;color:#64708a}
 .fw .fw-geo{border:1px dashed #b9cdf2;border-radius:12px;padding:16px;background:#f6f9ff}
@@ -112,7 +112,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
                 <label class="fw-file"><i class="bi bi-upload"></i> Unggah file .geojson
                     <input type="file" id="geo-file" accept=".geojson,.json,application/geo+json,application/json">
                 </label>
-                <a class="fw-geo-link" href="https://geojson.io" target="_blank" rel="noopener">Cara mendapatkan data GeoJSON → buka geojson.io</a>
+                <a class="fw-geo-link" href="https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0/query" target="_blank" rel="noopener">Cara mendapatkan data GeoJSON → buka geoservices.big.go.id</a>
             </div>
             <div id="geo-status" class="fw-status"></div>
         </div>

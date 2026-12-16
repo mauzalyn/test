@@ -12,27 +12,36 @@
 .ringkasan .rk-kotak b{display:block;margin:6px 0 2px;font-size:26px;line-height:1.1;color:#0b2a66}
 .ringkasan .rk-kotak span{font-size:13px;color:#4a5a80}
 
-/* Activity cards */
-.aktivitas .ak-daftar{flex:1;margin-top:6px}
+/* Peta mengisi tinggi kartu, tidak ada ruang kosong */
+.panel .peta-mini{flex:1;height:auto;min-height:230px}
+.panel .peta-mini #mini{position:absolute;inset:0;height:auto}
+
+/* Aktivitas terbaru: tinggi mengikuti kartu lain, daftar bisa di-scroll */
+.panel.aktivitas{position:relative;min-height:320px;padding:0}
+.aktivitas .ak-dalam{position:absolute;inset:0;display:flex;flex-direction:column;padding:14px;min-height:0}
+.aktivitas .ak-daftar{flex:1;min-height:0;margin-top:6px;padding-right:6px;overflow-y:auto;scrollbar-width:thin;scrollbar-color:#b9cdf2 transparent}
+.aktivitas .ak-daftar::-webkit-scrollbar{width:6px}
+.aktivitas .ak-daftar::-webkit-scrollbar-thumb{background:#b9cdf2;border-radius:6px}
 .aktivitas .ak-item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #e6eaf6}
-.aktivitas .ak-ikon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;font-size:18px;box-shadow:0 2px 8px #1c3a8014}
+.aktivitas .ak-item:last-child{border-bottom:0}
+.aktivitas .ak-ikon{width:42px;height:42px;flex:none;display:grid;place-items:center;border-radius:12px;font-size:18px;color:#fff;background:linear-gradient(135deg,#3b82f6,#0d52c9);box-shadow:0 3px 10px #2563eb30}
 .aktivitas .ak-isi{min-width:0}
 .aktivitas .ak-isi b{display:block;font-size:14px;color:#0b1f4d}
-.aktivitas .ak-isi small{display:block;font-size:12px;color:#142050}
-.aktivitas .ak-isi .ak-waktu{font-size:12px}
-.aktivitas .ak-semua{display:block;margin-top:auto;padding-top:12px;text-align:center;color:#2563eb;text-decoration:none;font-size:13px}
+.aktivitas .ak-isi small{display:block;font-size:12px;color:#142050;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.aktivitas .ak-isi .ak-waktu{font-size:12px;color:#2563eb}
+.aktivitas .ak-semua{display:block;flex:none;padding-top:10px;border-top:1px solid #e6eaf6;text-align:center;color:#2563eb;text-decoration:none;font-size:13px}
 .aktivitas .ak-semua:hover{text-decoration:underline}
 .aktivitas .ak-kosong{padding:16px 0;color:#64708a}
-.ak-biru .ak-ikon{background:#e3efff;color:#2563eb}.ak-biru .ak-waktu{color:#2563eb}
-.ak-oranye .ak-ikon{background:#fff0e8;color:#ea580c}.ak-oranye .ak-waktu{color:#ea580c}
-.ak-hijau .ak-ikon{background:#e2f8ec;color:#16a34a}.ak-hijau .ak-waktu{color:#16a34a}
-.ak-ungu .ak-ikon{background:#f0e9ff;color:#7c3aed}.ak-ungu .ak-waktu{color:#7c3aed}
-.ak-merah .ak-ikon{background:#fee8e8;color:#dc2626}.ak-merah .ak-waktu{color:#dc2626}
-.ak-abu .ak-ikon{background:#eef1f7;color:#64708a}.ak-abu .ak-waktu{color:#64708a}
+</style>
+<style>
+.fw-stat .ik{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;font-size:20px;color:#fff;background:linear-gradient(135deg,#3b82f6,#0d52c9)}
 </style>
 <div class="grid">
     @foreach ($kartu as [$ikon, $label, $nilai])
-        <div class="panel"><i class="bi bi-{{ $ikon }}" style="font-size:28px;color:#2563eb"></i> <b style="font-size:24px">{{ $nilai }}</b><br>{{ $label }}</div>
+        <div class="panel fw-stat">
+            <span class="ik"><i class="bi bi-{{ $ikon }}"></i></span>
+            <div><b>{{ $nilai }}</b><span>{{ $label }}</span></div>
+        </div>
     @endforeach
 </div>
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(300px,1fr))">
@@ -46,36 +55,38 @@
             <a class="peta-link" href="{{ route('peta.index') }}" aria-label="Buka halaman peta"><span>Buka peta <i class="bi bi-arrow-right"></i></span></a>
         </div>
     </div>
-    <div class="panel aktivitas"><b>Aktivitas terbaru</b>
+    <div class="panel aktivitas">
         @php
-            $jenisAk = function (string $judul): array {
+            $jenisAk = function (string $judul): string {
                 $j = mb_strtolower($judul);
                 return match (true) {
-                    str_contains($j, 'petugas') => ['person-gear', 'biru'],
-                    str_contains($j, 'banjir'), str_contains($j, 'kejadian') => ['cloud-rain-heavy', 'oranye'],
-                    str_contains($j, 'wilayah') => ['geo-alt', 'hijau'],
-                    str_contains($j, 'fasilitas') => ['hospital', 'ungu'],
-                    str_contains($j, 'zona'), str_contains($j, 'kawasan') => ['exclamation-triangle', 'merah'],
-                    default => ['bell', 'abu'],
+                    str_contains($j, 'petugas') => 'person-gear',
+                    str_contains($j, 'banjir'), str_contains($j, 'kejadian') => 'cloud-rain-heavy',
+                    str_contains($j, 'wilayah') => 'geo-alt',
+                    str_contains($j, 'fasilitas') => 'hospital',
+                    str_contains($j, 'zona'), str_contains($j, 'kawasan') => 'exclamation-triangle',
+                    default => 'bell',
                 };
             };
         @endphp
-        <div class="ak-daftar">
-            @forelse ($aktivitas as $a)
-                @php [$ikonAk, $warnaAk] = $jenisAk($a['judul']); @endphp
-                <div class="ak-item ak-{{ $warnaAk }}">
-                    <span class="ak-ikon"><i class="bi bi-{{ $ikonAk }}"></i></span>
-                    <div class="ak-isi">
-                        <b>{{ $a['judul'] }}</b>
-                        <small>{{ $a['ket'] }}</small>
-                        <span class="ak-waktu">{{ $a['waktu']->locale('id')->diffForHumans() }}</span>
+        <div class="ak-dalam">
+            <b>Aktivitas terbaru</b>
+            <div class="ak-daftar">
+                @forelse ($aktivitas as $a)
+                    <div class="ak-item">
+                        <span class="ak-ikon"><i class="bi bi-{{ $jenisAk($a['judul']) }}"></i></span>
+                        <div class="ak-isi">
+                            <b>{{ $a['judul'] }}</b>
+                            <small>{{ $a['ket'] }}</small>
+                            <span class="ak-waktu">{{ $a['waktu']->locale('id')->diffForHumans() }}</span>
+                        </div>
                     </div>
-                </div>
-            @empty
-                <div class="ak-kosong">Belum ada aktivitas.</div>
-            @endforelse
+                @empty
+                    <div class="ak-kosong">Belum ada aktivitas.</div>
+                @endforelse
+            </div>
+            <a class="ak-semua" href="{{ route('laporan.index') }}">Lihat semua aktivitas →</a>
         </div>
-        <a class="ak-semua" href="{{ route('laporan.index') }}">Lihat semua aktivitas →</a>
     </div>
     <div class="panel"><b>Kejadian per kecamatan</b><div class="chart"><canvas id="kec"></canvas></div></div>
     <div class="panel ringkasan">
@@ -173,7 +184,10 @@ buat('kec', 'bar', Object.keys(kec), Object.values(kec), '#3b72f6');
 if (rawan.length) buat('rawan', 'doughnut', rawan.map(r => r.nama), rawan.map(r => r.jumlah), rawan.map(r => r.warna));
 const map = L.map('mini', { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false }).setView([0.5071, 101.4478], 11);
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+// Hapus tulisan "Leaflet" dan pindahkan kredit peta ke kiri bawah
+map.attributionControl.setPrefix(false).setPosition('bottomleft');
 @json($area).forEach(a => L.geoJSON(a.geo, { style: { color: a.warna } }).addTo(map));
 @json($titik).forEach(t => L.circleMarker(t, { color: '#dc2626' }).addTo(map));
+setTimeout(() => map.invalidateSize(), 200);
 </script>
 @endpush

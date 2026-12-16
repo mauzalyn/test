@@ -7,8 +7,11 @@ use Illuminate\Http\Request;
 class Bahasa
 {
     public function handle(Request $request, Closure $next)
-    {
-        app()->setLocale(session('bahasa', 'id'));
-        return $next($request);
-    }
+{
+    $bahasa = session('bahasa', 'id');
+    app()->setLocale($bahasa);
+    \Carbon\Carbon::setLocale($bahasa);
+    return $next($request);
+}
+    
 }

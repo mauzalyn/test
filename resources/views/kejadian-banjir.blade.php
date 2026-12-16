@@ -50,13 +50,9 @@ main>form.fw{padding:24px}
 .fw .fw-bantu{display:block;margin-bottom:12px;font-size:12px;color:#64708a}
 .fw .fw-err{margin-bottom:10px;font-size:12px;color:#b91c1c}
 .fw .tidak-valid{border-color:#dc2626}
-.fw .fw-satuan{position:relative}
+.fw .fw-satuan{position:relative;max-width:220px}
 .fw .fw-satuan input{padding-right:48px}
 .fw .fw-satuan span{position:absolute;right:14px;top:10px;color:#64708a}
-.fw .fw-geo{border:1px dashed #b9cdf2;border-radius:12px;padding:16px;background:#f6f9ff}
-.fw .fw-geo-kepala{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}
-.fw .fw-geo-kepala b{color:#0b2a66}
-.fw .gps{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin:6px 0 10px;padding:10px;border-radius:10px;background:#e3effc;color:#0b5cad;box-shadow:none;font-weight:600}
 .fw .fw-status{margin-top:6px;font-size:13px;color:#64708a}
 .fw .fw-status.ok{color:#15803d}
 .fw .fw-status.salah{color:#b91c1c}
@@ -143,27 +139,22 @@ tr.fw-sedang-ubah td{background:#eef4ff}
         </div>
     @endforeach
 
-    {{-- 3. Lokasi GPS --}}
+    {{-- 3. Lokasi --}}
     @if ($f3->isNotEmpty())
         <div class="fw-bagian">
             <div class="fw-judul">
                 <span class="fw-no">3</span>
                 <div><h3>Lokasi Kejadian</h3><small>Titik koordinat tempat banjir dicatat. Titik ini tampil di peta sebaran banjir.</small></div>
             </div>
-            <div class="fw-geo">
-                <div class="fw-geo-kepala"><b><i class="bi bi-geo-alt"></i> Lokasi GPS</b></div>
-                <button type="button" class="gps" onclick="ambilLokasi()"><i class="bi bi-crosshair"></i> Ambil lokasi GPS</button>
-                <div class="fw-dua">
-                    @foreach ($f3 as $name => $f)
-                        @php $wajib = str_contains($f[2], 'required'); @endphp
-                        <div>
-                            <label class="fw-l" for="{{ $name }}">{{ $f[0] }} @if ($wajib) <b>*</b> @endif</label>
-                            <input id="{{ $name }}" name="{{ $name }}" type="{{ $f[1] }}" step="any" value="{{ old($name, $edit?->$name) }}" placeholder="{{ $name === 'latitude' ? 'Contoh: 0.5071' : 'Contoh: 101.4478' }}" @class(['tidak-valid' => $errors->has($name)]) @required($wajib)>
-                            @error($name) <div class="fw-err">{{ $message }}</div> @enderror
-                        </div>
-                    @endforeach
-                </div>
-                <div id="gps-status" class="fw-status">Koordinat bisa diambil otomatis dari GPS perangkat atau diisi manual.</div>
+            <div class="fw-dua">
+                @foreach ($f3 as $name => $f)
+                    @php $wajib = str_contains($f[2], 'required'); @endphp
+                    <div>
+                        <label class="fw-l" for="{{ $name }}">{{ $f[0] }} @if ($wajib) <b>*</b> @endif</label>
+                        <input id="{{ $name }}" name="{{ $name }}" type="{{ $f[1] }}" step="any" value="{{ old($name, $edit?->$name) }}" placeholder="{{ $name === 'latitude' ? 'Contoh: 0.5071' : 'Contoh: 101.4478' }}" @class(['tidak-valid' => $errors->has($name)]) @required($wajib)>
+                        @error($name) <div class="fw-err">{{ $message }}</div> @enderror
+                    </div>
+                @endforeach
             </div>
         </div>
     @endif
@@ -286,23 +277,6 @@ tr.fw-sedang-ubah td{background:#eef4ff}
   tinggi?.addEventListener('input', cekTinggi);
   tinggi?.form.addEventListener('reset', () => setTimeout(cekTinggi));
   cekTinggi();
-
-  // Ambil lokasi GPS
-  window.ambilLokasi = function () {
-    const info = document.getElementById('gps-status');
-    info.className = 'fw-status';
-    if (!navigator.geolocation) { info.classList.add('salah'); info.textContent = 'Browser ini tidak mendukung GPS. Isi koordinat secara manual.'; return; }
-    info.textContent = 'Mengambil lokasi...';
-    navigator.geolocation.getCurrentPosition(
-      p => {
-        document.getElementById('latitude').value = p.coords.latitude.toFixed(7);
-        document.getElementById('longitude').value = p.coords.longitude.toFixed(7);
-        info.classList.add('ok');
-        info.textContent = '✓ Lokasi berhasil diambil (akurasi sekitar ' + Math.round(p.coords.accuracy) + ' m).';
-      },
-      () => { info.classList.add('salah'); info.textContent = 'Lokasi tidak bisa diambil. Izinkan akses lokasi di browser atau isi koordinat secara manual.'; }
-    );
-  };
 })();
 </script>
 @endpush

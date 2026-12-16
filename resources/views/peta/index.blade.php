@@ -6,6 +6,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const map = L.map('map').setView([0.5071, 101.4478], 12); // ganti sesuai lokasi studi
+map.attributionControl.setPrefix(false); // hilangkan tulisan "Leaflet", kredit OpenStreetMap tetap tampil
 L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
 const teks = s => Object.assign(document.createElement('span'), { textContent: s });
 @json($kawasan).forEach(k => L.geoJSON(k.geo, { style: { color: k.warna, fillOpacity: .4 } }).bindPopup(teks(k.nama)).addTo(map));

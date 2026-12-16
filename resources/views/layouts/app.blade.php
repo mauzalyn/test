@@ -67,6 +67,23 @@ aside button{background:none;box-shadow:none}
 .peta-link span{padding:6px 12px;border-radius:20px;color:#fff;font-size:12px;font-weight:600;background:linear-gradient(135deg,#3b82f6,#0d52c9);box-shadow:0 3px 10px #0003}
 .peta-link:hover{background:#2563eb14}
 
+/* Kartu statistik halaman data: slim, ikon di kiri, teks rata tengah */
+.grid>.panel.fw-stat{flex-direction:row;align-items:center;justify-content:center;gap:14px;text-align:center}
+.panel.fw-stat>div{min-width:0;text-align:center}
+.panel.fw-stat b{display:block;font-size:22px;line-height:1.2;color:#0b1f4d}
+.panel.fw-stat>div>span{display:block;font-size:12px;color:#64708a}
+
+/* Petugas, Fasilitas, Parameter, Analisis: kartu slim seperti Zona risiko.
+   Awalan "body .stat-grid" membuatnya menang atas <style> di tiap view. */
+body .stat-grid{gap:16px;margin-bottom:16px}
+body .stat-grid .stat-card{display:grid;grid-template-columns:auto auto;justify-content:center;align-content:center;column-gap:14px;padding:14px;border-radius:12px;text-align:center;background:linear-gradient(145deg,#fff 0%,#f0f6ff 100%);border:1px solid #ffffffcc;box-shadow:0 3px 14px #1c3a8012}
+body .stat-grid .stat-icon{grid-column:1;grid-row:1 / span 2;align-self:center;width:44px;height:44px;margin:0;font-size:20px;border-radius:12px}
+body .stat-grid .stat-number{grid-column:2;font-size:22px;line-height:1.2;color:#0b1f4d}
+body .stat-grid .stat-label{grid-column:2;font-size:12px;color:#64708a}
+body.gelap .stat-grid .stat-card{background:#172242;border-color:#2b3a66}
+body.gelap .stat-grid .stat-number{color:#e6ecff}
+body.gelap .stat-grid .stat-label{color:#9fb0d8}
+
 /* Tema gelap */
 body.gelap{background:#0d1428;color:#e6ecff}
 body.gelap .panel,body.gelap main>form,body.gelap .kepala.dengan-welcome{background:#172242!important;border-color:#2b3a66;color:#e6ecff}
@@ -75,9 +92,11 @@ body.gelap input,body.gelap select,body.gelap textarea,body.gelap #hasil{backgro
 body.gelap th,body.gelap td,body.gelap .baris{border-color:#2b3a66}
 body.gelap td:first-child,body.gelap .formulir h2{color:#c5d2f5}
 body.gelap main a{color:#8fbaff}
+body.gelap .panel.fw-stat b{color:#e6ecff}
+body.gelap .panel.fw-stat>div>span{color:#9fb0d8}
 </style>
 </head>
-<body class="{{ session('tema', 'terang') }}">
+<body class="{{ session('tema', 'terang') }} {{ request()->routeIs('petugas.*', 'fasilitas.*', 'parameter-kerawanan.*', 'analisis.*') ? 'kartu-slim' : '' }}">
 <aside>
     <b style="font-size:18px"><i class="bi bi-water"></i> SIG Banjir</b>
     @php

@@ -32,12 +32,6 @@
     .text-danger { color:#dc2626; }
     .error-text { color:#dc2626; font-size:12px; margin-top:4px; display:block; }
 
-    .gps-box { border:1px dashed #c9d6ee; border-radius:12px; padding:16px; margin-bottom:16px; background:#fbfcff; }
-    .gps-title { font-weight:700; color:#0a2a5e; margin-bottom:2px; }
-    .btn-gps { width:100%; padding:10px; border:1px solid #bcd3f7; border-radius:10px; background:#e8f2ff; color:#0050c8; font-weight:600; cursor:pointer; margin:8px 0 14px; }
-    .btn-gps:disabled { opacity:.6; cursor:wait; }
-    #gps-status { font-size:12px; margin-bottom:10px; display:none; }
-
     .info-box { background:#e8f2ff; border-radius:10px; padding:12px 16px; margin:8px 0 16px; }
     .info-title { font-weight:600; color:#0a2a5e; display:flex; align-items:center; gap:6px; }
     .info-text { font-size:12px; color:#2563eb; margin-top:4px; }
@@ -148,30 +142,21 @@
             </div>
         </div>
 
-        <div class="gps-box">
-            <div class="gps-title">Titik lokasi GPS</div>
-            <small class="help-text">Tekan tombol berikut ketika berada di lokasi fasilitas untuk mengambil koordinat secara otomatis.</small>
-
-            <button type="button" id="btn-gps" class="btn-gps"><i class="bi bi-crosshair"></i> Ambil Lokasi GPS</button>
-            <div id="gps-status"></div>
-
-            <div class="form-row" style="margin-bottom:6px;">
-                <div class="form-col">
-                    <label for="latitude">Latitude</label>
-                    <input type="text" id="latitude" name="latitude" class="form-control" inputmode="decimal"
-                           placeholder="Contoh: 0.4698459" value="{{ old('latitude', $edit->latitude ?? '') }}">
-                    <span id="latitude-warning" class="error-text" style="display:none;">Latitude hanya boleh berisi angka, contoh: 0.4698459 (antara -90 sampai 90).</span>
-                    @error('latitude') <span class="error-text">{{ $message }}</span> @enderror
-                </div>
-                <div class="form-col">
-                    <label for="longitude">Longitude</label>
-                    <input type="text" id="longitude" name="longitude" class="form-control" inputmode="decimal"
-                           placeholder="Contoh: 101.4637467" value="{{ old('longitude', $edit->longitude ?? '') }}">
-                    <span id="longitude-warning" class="error-text" style="display:none;">Longitude hanya boleh berisi angka, contoh: 101.4637467 (antara -180 sampai 180).</span>
-                    @error('longitude') <span class="error-text">{{ $message }}</span> @enderror
-                </div>
+        <div class="form-row">
+            <div class="form-col">
+                <label for="latitude">Latitude</label>
+                <input type="text" id="latitude" name="latitude" class="form-control" inputmode="decimal"
+                       placeholder="Contoh: 0.4698459" value="{{ old('latitude', $edit->latitude ?? '') }}">
+                <span id="latitude-warning" class="error-text" style="display:none;">Latitude hanya boleh berisi angka, contoh: 0.4698459 (antara -90 sampai 90).</span>
+                @error('latitude') <span class="error-text">{{ $message }}</span> @enderror
             </div>
-            <small class="help-text">Koordinat akan terisi otomatis jika GPS berhasil mendapatkan lokasi.</small>
+            <div class="form-col">
+                <label for="longitude">Longitude</label>
+                <input type="text" id="longitude" name="longitude" class="form-control" inputmode="decimal"
+                       placeholder="Contoh: 101.4637467" value="{{ old('longitude', $edit->longitude ?? '') }}">
+                <span id="longitude-warning" class="error-text" style="display:none;">Longitude hanya boleh berisi angka, contoh: 101.4637467 (antara -180 sampai 180).</span>
+                @error('longitude') <span class="error-text">{{ $message }}</span> @enderror
+            </div>
         </div>
 
         <div class="info-box">
@@ -247,8 +232,6 @@
         const lng = document.getElementById('longitude');
         const latWarn = document.getElementById('latitude-warning');
         const lngWarn = document.getElementById('longitude-warning');
-        const btn = document.getElementById('btn-gps');
-        const status = document.getElementById('gps-status');
 
         // Angka desimal dengan titik, boleh diawali minus. Kosong dianggap valid.
         function validAngka(nilai, min, max) {
@@ -275,42 +258,6 @@
                 e.preventDefault();
                 (a ? lng : lat).focus();
             }
-        });
-
-        function tampilStatus(teks, warna) {
-            status.textContent = teks;
-            status.style.color = warna;
-            status.style.display = 'block';
-        }
-
-        btn.addEventListener('click', function () {
-            if (!navigator.geolocation) {
-                tampilStatus('Browser ini tidak mendukung GPS.', '#dc2626');
-                return;
-            }
-            btn.disabled = true;
-            tampilStatus('Sedang mengambil lokasi...', '#2563eb');
-
-            navigator.geolocation.getCurrentPosition(
-                function (pos) {
-                    lat.value = pos.coords.latitude.toFixed(7);
-                    lng.value = pos.coords.longitude.toFixed(7);
-                    cek(lat, latWarn, -90, 90);
-                    cek(lng, lngWarn, -180, 180);
-                    tampilStatus('Lokasi berhasil diambil (akurasi sekitar ' + Math.round(pos.coords.accuracy) + ' meter).', '#166534');
-                    btn.disabled = false;
-                },
-                function (err) {
-                    const pesan = {
-                        1: 'Izin lokasi ditolak. Izinkan akses lokasi di browser, lalu coba lagi.',
-                        2: 'Lokasi tidak dapat ditentukan. Pastikan GPS atau internet aktif.',
-                        3: 'Waktu pengambilan lokasi habis. Coba lagi.'
-                    };
-                    tampilStatus(pesan[err.code] || 'Gagal mengambil lokasi.', '#dc2626');
-                    btn.disabled = false;
-                },
-                { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
-            );
         });
     })();
 </script>
