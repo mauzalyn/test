@@ -1,6 +1,5 @@
 <?php
 use App\Http\Controllers as C;
-use App\Http\Middleware\Bahasa;
 use Illuminate\Support\Facades\Route;
 
 Route::get('login', [C\AuthController::class, 'form'])->middleware('guest')->name('login');
@@ -9,7 +8,7 @@ Route::post('login', [C\AuthController::class, 'login'])->middleware('throttle:5
 Route::get('daftar', [C\AuthController::class, 'daftarForm'])->middleware('guest')->name('daftar');
 Route::post('daftar', [C\AuthController::class, 'daftar'])->middleware(['guest', 'throttle:5,1']);
 
-Route::middleware(['auth', Bahasa::class])->group(function () {
+Route::middleware(['auth'])->group(function () {
     Route::get('profil', [C\ProfilController::class, 'index'])->name('profil.index');
     Route::put('profil', [C\ProfilController::class, 'update'])->name('profil.update');
     Route::put('profil/password', [C\ProfilController::class, 'password'])->name('profil.password');

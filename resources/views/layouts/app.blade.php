@@ -94,9 +94,18 @@ body.gelap td:first-child,body.gelap .formulir h2{color:#c5d2f5}
 body.gelap main a{color:#8fbaff}
 body.gelap .panel.fw-stat b{color:#e6ecff}
 body.gelap .panel.fw-stat>div>span{color:#9fb0d8}
+
+/* Google Translate: sembunyikan banner dan widget bawaan */
+body{top:0!important;position:static!important}
+.skiptranslate iframe,.goog-te-banner-frame,.goog-te-gadget{display:none!important}
+.goog-tooltip,.goog-text-highlight{background:none!important;box-shadow:none!important}
 </style>
 </head>
 <body class="{{ session('tema', 'terang') }} {{ request()->routeIs('petugas.*', 'fasilitas.*', 'parameter-kerawanan.*', 'analisis.*') ? 'kartu-slim' : '' }}">
+
+{{-- Widget Google Translate disembunyikan; dikendalikan dari pilihan Bahasa di halaman profil --}}
+<div id="google_translate_element" style="position:absolute;left:-9999px;top:0" aria-hidden="true"></div>
+
 <aside>
     <b style="font-size:18px"><i class="bi bi-water"></i> SIG Banjir</b>
     @php
@@ -193,6 +202,55 @@ body.gelap .panel.fw-stat>div>span{color:#9fb0d8}
   input.addEventListener('focus', () => { if (hasil.children.length) hasil.hidden = false; });
 })();
 </script>
+
 @stack('scripts')
+
+{{-- Penghubung: pilihan Bahasa di halaman profil -> Google Translate --}}
+<script>
+(() => {
+  const bacaBahasa = () => {
+    const m = document.cookie.match(/googtrans=\/id\/(\w+)/);
+    return m ? m[1] : 'id';
+  };
+
+  function setBahasa(lang) {
+    if (lang === bacaBahasa()) return;
+    const hapus = 'googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/';
+    if (lang === 'id') {
+      document.cookie = hapus;
+      document.cookie = hapus + ';domain=' + location.hostname;
+    } else {
+      document.cookie = 'googtrans=/id/' + lang + ';path=/';
+    }
+    location.reload();
+  }
+
+  // Tampilkan pilihan sesuai bahasa yang sedang aktif
+  const pilih = document.querySelector('select[name="bahasa"]');
+  if (pilih) {
+    pilih.value = bacaBahasa();
+    pilih.classList.add('notranslate');
+  }
+
+  // Tangkap perubahan pilihan bahasa di halaman profil
+  document.addEventListener('change', e => {
+    if (e.target.matches('select[name="bahasa"]')) {
+      e.stopImmediatePropagation();
+      setBahasa(e.target.value);
+    }
+  }, true);
+})();
+</script>
+
+<script>
+function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+        pageLanguage: 'id',
+        includedLanguages: 'en,id',
+        layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+    }, 'google_translate_element');
+}
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>

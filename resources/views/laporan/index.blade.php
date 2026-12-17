@@ -199,7 +199,7 @@
         if (window.flatpickr) {
             flatpickr('.tgl', {
                 locale: 'id',
-                dateFormat: 'Y-m-d',
+                dateFormat: 'Y-m-d',  
                 altInput: true,
                 altFormat: 'j F Y',
                 altInputClass: 'form-control',
