@@ -44,6 +44,12 @@ Route::middleware(['auth'])->group(function () {
     Route::resource('fasilitas', C\FasilitasController::class)
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['fasilitas' => 'fasilitas']);
+
+    // Dokumentasi foto kejadian banjir (menu setelah Fasilitas)
+    Route::resource('dokumentasi', C\DokumentasiController::class)
+        ->only(['index', 'store'])
+        ->parameters(['dokumentasi' => 'dokumentasi']);
+
     Route::resource('parameter-kerawanan', C\ParameterKerawananController::class)
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['parameter-kerawanan' => 'parameter']);

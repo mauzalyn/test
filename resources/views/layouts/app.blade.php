@@ -100,6 +100,9 @@ body{top:0!important;position:static!important}
 .skiptranslate iframe,.goog-te-banner-frame,.goog-te-gadget{display:none!important}
 .goog-tooltip,.goog-text-highlight{background:none!important;box-shadow:none!important}
 </style>
+
+{{-- Perbaikan tema gelap: harus dimuat SETELAH <style> di atas agar bisa menimpanya --}}
+<link rel="stylesheet" href="{{ asset('css/tem-gelap-tambahan.css') }}?v={{ file_exists(public_path('css/tem-gelap-tambahan.css')) ? filemtime(public_path('css/tem-gelap-tambahan.css')) : 1 }}">
 </head>
 <body class="{{ session('tema', 'terang') }} {{ request()->routeIs('petugas.*', 'fasilitas.*', 'parameter-kerawanan.*', 'analisis.*') ? 'kartu-slim' : '' }}">
 

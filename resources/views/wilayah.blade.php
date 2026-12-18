@@ -21,10 +21,11 @@ main>form.fw{padding:24px}
 .fw .fw-judul h3{margin:0;font-size:16px;color:#0b2a66}
 .fw .fw-judul small{display:block;color:#64708a}
 .fw .fw-dua{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fw .fw-tiga{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
 .fw label.fw-l{display:block;margin-bottom:5px;font-weight:600;color:#0b2a66}
 .fw label.fw-l b{color:#dc2626}
-.fw input,.fw textarea{max-width:none;margin-bottom:4px;background:#fff}
-.fw input:focus,.fw textarea:focus{outline:2px solid #2563eb55;border-color:#2563eb}
+.fw input,.fw select,.fw textarea{max-width:none;margin-bottom:4px;background:#fff}
+.fw input:focus,.fw select:focus,.fw textarea:focus{outline:2px solid #2563eb55;border-color:#2563eb}
 .fw .fw-bantu{display:block;margin-bottom:12px;font-size:12px;color:#64708a}
 .fw .fw-err{margin-bottom:10px;font-size:12px;color:#b91c1c}
 .fw .tidak-valid{border-color:#dc2626}
@@ -40,6 +41,19 @@ main>form.fw{padding:24px}
 .fw .fw-status{margin-top:10px;font-size:13px;color:#64708a}
 .fw .fw-status.ok{color:#15803d}
 .fw .fw-status.salah{color:#b91c1c}
+.fw .fw-status.peringatan{color:#b45309}
+
+/* Pencarian data BIG */
+.fw .fw-big{margin-bottom:16px;padding:16px;border-radius:12px;background:#fff;border:1px solid #d5e2fb}
+.fw .fw-big h4{margin:0 0 4px;color:#0b2a66}
+.fw .fw-big .sumber{font-size:12px;color:#64708a;margin-bottom:12px}
+.fw .fw-big .cari-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:10px;border-radius:10px;font-weight:600}
+.fw .fw-hasil{list-style:none;margin:12px 0 0;padding:0}
+.fw .fw-hasil li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e6eaf6;border-radius:10px;margin-bottom:8px;background:#f9fbff}
+.fw .fw-hasil li b{display:block;color:#0b1f4d}
+.fw .fw-hasil li small{color:#64708a}
+.fw .fw-hasil li button{flex:none;padding:6px 12px;font-size:13px;white-space:nowrap}
+
 .fw .fw-info{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:10px;background:#e6f1ff;color:#0b3d85}
 .fw .fw-info i{margin-top:2px}
 .fw .tombol-simpan{display:block;width:100%;margin-top:16px;padding:12px;text-align:center;border-radius:10px;font-weight:600}
@@ -50,7 +64,7 @@ main>form.fw{padding:24px}
 .fw-lencana.ada{background:#dcfce7;color:#15803d}
 .fw-lencana.belum{background:#ffedd5;color:#ea580c}
 tr.fw-sedang-ubah td{background:#eef4ff}
-@media(max-width:700px){.fw .fw-dua{grid-template-columns:1fr}}
+@media(max-width:700px){.fw .fw-dua,.fw .fw-tiga{grid-template-columns:1fr}}
 </style>
 
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
@@ -102,17 +116,39 @@ tr.fw-sedang-ubah td{background:#eef4ff}
     <div class="fw-bagian">
         <div class="fw-judul">
             <span class="fw-no">3</span>
-            <div><h3>Batas Wilayah pada Peta</h3><small>Data GeoJSON menentukan bentuk dan batas wilayah pada peta. Boleh dikosongkan dan dilengkapi nanti.</small></div>
+            <div><h3>Batas Wilayah pada Peta</h3><small>Ambil otomatis dari data BIG, unggah file, atau tempel GeoJSON sendiri. Boleh dikosongkan dan dilengkapi nanti.</small></div>
         </div>
+
+        <div class="fw-big">
+            <h4><i class="bi bi-cloud-download"></i> Ambil batas dari data BIG</h4>
+            <div class="sumber">Sumber: Badan Informasi Geospasial (BIG), Batas Wilayah Administrasi Desa/Kelurahan.</div>
+            <div class="fw-tiga">
+                <div><label class="fw-l" for="big-nama">Desa/Kelurahan</label><input id="big-nama" placeholder="Contoh: Simpang Tiga" autocomplete="off"></div>
+                <div><label class="fw-l" for="big-kec">Kecamatan</label><input id="big-kec" placeholder="Opsional" autocomplete="off"></div>
+                <div><label class="fw-l" for="big-kota">Kota/Kabupaten</label><input id="big-kota" placeholder="Contoh: Pekanbaru" autocomplete="off"></div>
+            </div>
+            <div style="max-width:260px;margin-top:6px">
+                <label class="fw-l" for="big-detail">Tingkat detail batas</label>
+                <select id="big-detail">
+                    <option value="ringkas">Ringkas (file kecil)</option>
+                    <option value="sedang" selected>Sedang (disarankan)</option>
+                    <option value="detail">Detail (file besar)</option>
+                </select>
+            </div>
+            <button type="button" class="cari-big" id="big-cari"><i class="bi bi-search"></i> Cari di data BIG</button>
+            <div id="big-status" class="fw-status"></div>
+            <ul id="big-hasil" class="fw-hasil"></ul>
+        </div>
+
         <div class="fw-geo">
             <label class="fw-l" for="geojson"><i class="bi bi-braces"></i> Data GeoJSON</label>
-            <textarea id="geojson" name="geojson" rows="7" placeholder="Tempelkan kode GeoJSON di sini..." @class(['tidak-valid' => $errors->has('geojson')])>{{ old('geojson', $edit?->geojson) }}</textarea>
+            <textarea id="geojson" name="geojson" rows="7" placeholder="Hasil dari BIG akan terisi di sini, atau tempelkan kode GeoJSON sendiri..." @class(['tidak-valid' => $errors->has('geojson')])>{{ old('geojson', $edit?->geojson) }}</textarea>
             @error('geojson') <div class="fw-err">{{ $message }}</div> @enderror
             <div class="fw-aksi-geo">
                 <label class="fw-file"><i class="bi bi-upload"></i> Unggah file .geojson
                     <input type="file" id="geo-file" accept=".geojson,.json,application/geo+json,application/json">
                 </label>
-                <a class="fw-geo-link" href="https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0/query" target="_blank" rel="noopener">Cara mendapatkan data GeoJSON → buka geoservices.big.go.id</a>
+                <a class="fw-geo-link" href="https://geojson.io" target="_blank" rel="noopener">Gambar sendiri di geojson.io →</a>
             </div>
             <div id="geo-status" class="fw-status"></div>
         </div>
@@ -192,7 +228,14 @@ tr.fw-sedang-ubah td{background:#eef4ff}
 <script>
 (() => {
   const ta = document.getElementById('geojson'), st = document.getElementById('geo-status'), file = document.getElementById('geo-file');
+  const URL_CARI = @json(route('wilayah.batas-desa'));
+  const URL_DETAIL = @json(url('wilayah/batas-desa'));
 
+  /* ---------- Cek format GeoJSON ---------- */
+  function ukuran(teks) {
+    const kb = new Blob([teks]).size / 1024;
+    return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB';
+  }
   function cekGeo() {
     const v = ta.value.trim();
     st.className = 'fw-status';
@@ -203,8 +246,10 @@ tr.fw-sedang-ubah td{background:#eef4ff}
         ? [...new Set(g.features.map(f => f.geometry?.type).filter(Boolean))].join(', ')
         : g?.type === 'Feature' ? g.geometry?.type : g?.type;
       if (!tipe) throw new Error('bukan GeoJSON');
-      st.classList.add('ok');
-      st.textContent = '✓ Format GeoJSON valid (' + tipe + ').';
+      const besar = new Blob([v]).size > 60 * 1024;
+      st.classList.add(besar ? 'peringatan' : 'ok');
+      st.textContent = '✓ Format GeoJSON valid (' + tipe + '), ukuran ' + ukuran(v) + '.'
+        + (besar ? ' Ukuran cukup besar. Jika gagal disimpan, pilih tingkat detail yang lebih ringkas.' : '');
     } catch (e) {
       st.classList.add('salah');
       st.textContent = '✗ Format GeoJSON belum valid. Periksa kembali kode yang ditempel.';
@@ -221,6 +266,71 @@ tr.fw-sedang-ubah td{background:#eef4ff}
     file.value = '';
   });
   ta.form.addEventListener('reset', () => setTimeout(cekGeo));
+
+  /* ---------- Pencarian data BIG ---------- */
+  const formNama = document.getElementById('nama'), formKec = document.getElementById('kecamatan');
+  const nama = document.getElementById('big-nama'), kec = document.getElementById('big-kec'), kota = document.getElementById('big-kota');
+  const detail = document.getElementById('big-detail'), tombol = document.getElementById('big-cari');
+  const stBig = document.getElementById('big-status'), daftar = document.getElementById('big-hasil');
+
+  function status(teks, kelas = '') { stBig.className = 'fw-status ' + kelas; stBig.textContent = teks; }
+
+  async function cariBig() {
+    const q = nama.value.trim();
+    daftar.replaceChildren();
+    if (q.length < 3) { status('Ketik minimal 3 huruf nama desa/kelurahan.', 'salah'); return; }
+    status('Mencari di data BIG...');
+    tombol.disabled = true;
+    try {
+      const p = new URLSearchParams({ q, kecamatan: kec.value.trim(), kota: kota.value.trim() });
+      const res = await fetch(URL_CARI + '?' + p, { headers: { Accept: 'application/json' } });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.pesan || 'Gagal mencari.');
+      if (!data.length) { status('Tidak ada hasil. Coba ejaan lain atau kosongkan filter kecamatan/kota.', 'peringatan'); return; }
+      status(data.length + ' hasil ditemukan. Pilih yang sesuai.', 'ok');
+      data.forEach(d => {
+        const li = document.createElement('li');
+        const info = document.createElement('div');
+        const b = document.createElement('b'); b.textContent = d.desa;
+        const s = document.createElement('small'); s.textContent = 'Kec. ' + d.kecamatan + ' · ' + d.kota + ' · ' + d.provinsi;
+        info.append(b, s);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Pakai batas ini';
+        btn.onclick = () => ambilBatas(d, btn);
+        li.append(info, btn);
+        daftar.append(li);
+      });
+    } catch (e) {
+      status(e.message, 'salah');
+    } finally { tombol.disabled = false; }
+  }
+
+  async function ambilBatas(d, btn) {
+    const awal = btn.textContent;
+    btn.disabled = true; btn.textContent = 'Mengambil...';
+    status('Mengambil batas ' + d.desa + '...');
+    try {
+      const res = await fetch(URL_DETAIL + '/' + d.id + '?detail=' + detail.value, { headers: { Accept: 'application/json' } });
+      const geo = await res.json();
+      if (!res.ok) throw new Error(geo.pesan || 'Gagal mengambil batas.');
+      ta.value = JSON.stringify(geo);
+      cekGeo();
+      // Lengkapi nama & kecamatan di form bila masih kosong
+      if (!formNama.value.trim()) formNama.value = d.desa;
+      if (!formKec.value.trim()) formKec.value = d.kecamatan;
+      status('✓ Batas ' + d.desa + ' berhasil dimasukkan ke kolom GeoJSON.', 'ok');
+    } catch (e) {
+      status(e.message, 'salah');
+    } finally { btn.disabled = false; btn.textContent = awal; }
+  }
+
+  tombol.addEventListener('click', cariBig);
+  [nama, kec, kota].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cariBig(); } }));
+
+  // Isi awal kolom pencarian dari data form (berguna saat mode ubah)
+  const tanpaAwalan = s => s.replace(/^(kelurahan|kel\.?|desa)\s+/i, '').trim();
+  if (formNama.value.trim()) nama.value = tanpaAwalan(formNama.value);
+  if (formKec.value.trim()) kec.value = formKec.value.trim();
+
   cekGeo();
 })();
 </script>

@@ -1,13 +1,14 @@
 <?php
 namespace App\Http\Controllers;
 
-use App\Models\{Fasilitas, KawasanRawanBanjir, KejadianBanjir, Petugas, Wilayah};
+use App\Models\{Dokumentasi, Fasilitas, KawasanRawanBanjir, KejadianBanjir, Petugas, Wilayah};
 use Illuminate\Support\Carbon;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        $dokumentasi = Dokumentasi::latest('tanggal')->take(6)->get();
         $semua = KejadianBanjir::with('wilayah')->orderByDesc('tanggal')->get();
         $kawasan = KawasanRawanBanjir::with('kategori')->get();
         $hitung = fn ($dari, $ke) => $semua->filter(fn ($k) => Carbon::parse($k->tanggal)->between(today()->subDays($dari), today()->subDays($ke)->endOfDay()))->count();
@@ -16,6 +17,7 @@ class DashboardController extends Controller
             ->sortByDesc('waktu')->take(4);
 
         return view('dashboard.index', [
+            'dokumentasi' => $dokumentasi, // <- ini yang sebelumnya belum dikirim ke view
             'kartu' => [
                 ['water', 'Total kejadian', $semua->count()],
                 ['rulers', 'Rata-rata tinggi air', round($semua->avg('tinggi_air') ?? 0).' cm'],

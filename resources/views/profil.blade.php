@@ -25,6 +25,7 @@ body.gelap .pf summary p{color:#8fbaff}
         <div><h1>{{ __('Profil Pengguna') }}</h1>{{ __('Kelola informasi profil dan pengaturan akun Anda.') }}</div>
     </div>
     <div class="dua-kolom">
+        {{-- ====== KOLOM KIRI ====== --}}
         <div>
             <div class="panel kartu">
                 @if ($user->foto) <img class="avatar" src="{{ asset('storage/'.$user->foto) }}" alt="Foto profil">
@@ -62,17 +63,20 @@ body.gelap .pf summary p{color:#8fbaff}
                     @endforelse
                 </table>
             </div>
-        </div>
-        <div>
-            {{-- Pengaturan Akun: Bahasa, Tampilan, Preferensi Peta, Notifikasi Bencana, Layanan Bantuan, Keamanan, Foto Profil, Tentang, Keluar --}}
-            @include('partials.pengaturan-akun')
 
+            {{-- Butuh bantuan: dipindah ke kolom kiri supaya tinggi kedua kolom seimbang --}}
             <div class="panel">
                 <h3><i class="bi bi-info-circle-fill"></i> {{ __('Butuh bantuan?') }}</h3>
                 <p>{{ __('Jika mengalami kendala, silakan hubungi administrator sistem.') }}</p>
                 @php $admin = \App\Models\User::whereHas('role', fn ($q) => $q->where('nama', 'Admin'))->first(); @endphp
                 @if ($admin) <a href="mailto:{{ $admin->email }}"><i class="bi bi-headset"></i> {{ __('Hubungi Admin') }}</a> @endif
             </div>
+        </div>
+
+        {{-- ====== KOLOM KANAN ====== --}}
+        <div>
+            {{-- Pengaturan Akun: Bahasa, Tampilan, Preferensi Peta, Notifikasi Bencana, Layanan Bantuan, Keamanan, Foto Profil, Tentang, Keluar --}}
+            @include('partials.pengaturan-akun')
         </div>
     </div>
 </div>

@@ -1,0 +1,121 @@
+/* ===== Tema gelap tambahan =====
+   Simpan di: public/css/tem-gelap-tambahan.css
+   Dimuat dari layouts/app.blade.php SETELAH blok <style> utama,
+   sehingga bisa menimpa aturan lama tanpa menghapusnya. */
+
+body.gelap{--t-judul:#e6ecff;--t-isi:#c5d2f5;--t-redup:#a9b8de;--garis:#2b3a66;--kartu:#172242;--kartu2:#1c2a52;--biru-muda:#8fbaff}
+
+/* --- Judul dan label yang tadinya biru tua --- */
+body.gelap .fw h2,
+body.gelap .fw .fw-judul h3,
+body.gelap .fw label.fw-l,
+body.gelap .fw .fw-big h4,
+body.gelap .up h2,
+body.gelap .up h3,
+body.gelap .up label,
+body.gelap .panel-title,
+body.gelap .section-title,
+body.gelap .list-title,
+body.gelap .stat-number,
+body.gelap .formulir h2,
+body.gelap .formulir h3{color:var(--t-judul)}
+
+/* --- Teks keterangan / redup --- */
+body.gelap .fw .fw-sub,
+body.gelap .fw .fw-judul small,
+body.gelap .fw .fw-bantu,
+body.gelap .fw .fw-status,
+body.gelap .fw .fw-big .sumber,
+body.gelap .fw .fw-satuan span,
+body.gelap .fw .fw-hasil li small,
+body.gelap .up p,
+body.gelap .panel-desc,
+body.gelap .section-sub,
+body.gelap .help-text,
+body.gelap .stat-label,
+body.gelap .table-plain th{color:var(--t-redup)}
+
+body.gelap .fw .fw-status.ok{color:#4ade80}
+body.gelap .fw .fw-status.salah{color:#f87171}
+body.gelap .fw .fw-status.peringatan{color:#fbbf24}
+body.gelap .fw .fw-err,
+body.gelap .error-text,
+body.gelap .up .galat{color:#f87171}
+
+/* Teks inline (style="color:#64708a", #666, #b91c1c) */
+body.gelap [style*="color:#64708a"],
+body.gelap [style*="color:#666"]{color:var(--t-redup)!important}
+body.gelap [style*="color:#b91c1c"]{color:#f87171!important}
+body.gelap a[style*="color:#2563eb"]{color:var(--biru-muda)!important}
+body.gelap .count-badge,
+body.gelap .badge-jenis,
+body.gelap [style*="background:#e8f0ff"]{background:#1e3a6e!important;color:#bcd4ff!important}
+
+/* --- Kartu putih di dalam form --- */
+body.gelap .up{background:var(--kartu)!important;border-color:var(--garis);color:var(--t-judul);box-shadow:none}
+body.gelap .fw .fw-big,
+body.gelap .fw .fw-geo{background:var(--kartu2);border-color:#34456f}
+body.gelap .fw .fw-hasil li{background:#14203f;border-color:var(--garis)}
+body.gelap .fw .fw-hasil li b{color:var(--t-judul)}
+body.gelap .fw .fw-file{background:#1e3a6e;color:#bcd4ff}
+
+/* --- Kotak informasi / tips --- */
+body.gelap .fw .fw-tips,
+body.gelap .fw .fw-info,
+body.gelap .fw-cari-info,
+body.gelap .up-info,
+body.gelap .info-box{background:#14305f;color:#bcd4ff;border:1px solid #1f4584}
+body.gelap .up-info h3,
+body.gelap .up-info p,
+body.gelap .info-title{color:#d7e6ff}
+body.gelap .info-text{color:#9cc2ff}
+body.gelap .alert-success{background:#12361f;color:#86efac}
+
+/* --- Tombol Batal dan tombol tautan --- */
+body.gelap .fw .batal,
+body.gelap .formulir .batal,
+body.gelap .up-btn:not(.utama),
+body.gelap .btn-outline-full{background:transparent!important;border:1px solid #34456f;color:#bcd4ff!important;box-shadow:none}
+body.gelap .formulir .gps{background:#1e3a6e;color:#bcd4ff}
+body.gelap main a.aksi,
+body.gelap main a.btn-ubah{color:#fff}
+
+/* --- Garis pemisah dan tabel --- */
+body.gelap .fw .fw-bagian,
+body.gelap .formulir fieldset,
+body.gelap .up-bagian,
+body.gelap .panel hr,
+body.gelap .table-plain td,
+body.gelap .up-tabel th,
+body.gelap .up-tabel td,
+body.gelap .aktivitas .ak-item,
+body.gelap .aktivitas .ak-semua{border-color:var(--garis)}
+body.gelap .table-plain tfoot td{color:var(--t-judul)}
+body.gelap tr.fw-sedang-ubah td{background:#1f3a7a}
+body.gelap .formulir h3 i{background:#1e3a6e;color:#9cc2ff}
+
+/* --- Pencarian di topbar --- */
+body.gelap input::placeholder,
+body.gelap textarea::placeholder{color:var(--t-redup);opacity:1}
+body.gelap .cari-ikon{color:var(--t-redup)}
+body.gelap #hasil li:hover{background:#1e3a6e}
+body.gelap #hasil li.kosong{color:var(--t-redup)}
+
+/* --- Peta (Leaflet) --- */
+body.gelap .leaflet-popup-content-wrapper,
+body.gelap .leaflet-popup-tip{background:var(--kartu);color:var(--t-judul)}
+body.gelap .leaflet-popup-content a{color:var(--biru-muda)}
+
+/* --- Dashboard --- */
+body.gelap .ringkasan .rk-kotak{background:var(--kartu2);border-color:var(--garis)}
+body.gelap .ringkasan .rk-kotak b{color:var(--t-judul)}
+body.gelap .ringkasan .rk-kotak span{color:var(--t-redup)}
+body.gelap .aktivitas .ak-isi b{color:var(--t-judul)}
+body.gelap .aktivitas .ak-isi small{color:var(--t-redup)}
+body.gelap .aktivitas .ak-isi .ak-waktu{color:var(--biru-muda)}
+body.gelap .aktivitas .ak-kosong,
+body.gelap .doc-kosong{color:var(--t-redup)}
+body.gelap .doc-head .doc-judul{color:var(--t-judul)}
+body.gelap .doc-item{background:var(--kartu2)}
+body.gelap .doc-meta b{color:var(--t-judul)}
+body.gelap .doc-meta small{color:var(--t-redup)}
