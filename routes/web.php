@@ -18,6 +18,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('profil/keluar-lain', [C\ProfilController::class, 'keluarLain'])->name('profil.keluar-lain');
     Route::post('logout', [C\AuthController::class, 'logout'])->name('logout');
 
+    // Preferensi peta dan notifikasi bencana
+    Route::post('profil/peta', [C\PengaturanController::class, 'simpanPeta'])->name('profil.peta');
+    Route::post('profil/notifikasi', [C\PengaturanController::class, 'simpanNotif'])->name('profil.notifikasi');
+    Route::post('profil/notifikasi/tes', [C\PengaturanController::class, 'tesNotif'])->name('profil.notifikasi.tes');
+    Route::get('notifikasi', [C\PengaturanController::class, 'daftarNotif'])->name('notifikasi.index');
+    Route::post('notifikasi/baca', [C\PengaturanController::class, 'bacaSemua'])->name('notifikasi.baca');
+
     Route::redirect('/', '/dashboard');
     Route::get('dashboard', [C\DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('peta', [C\PetaController::class, 'index'])->name('peta.index');

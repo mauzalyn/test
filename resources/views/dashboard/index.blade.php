@@ -182,12 +182,20 @@ function tren(hari) {
 tren(30);
 buat('kec', 'bar', Object.keys(kec), Object.values(kec), '#3b72f6');
 if (rawan.length) buat('rawan', 'doughnut', rawan.map(r => r.nama), rawan.map(r => r.jumlah), rawan.map(r => r.warna));
-const map = L.map('mini', { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false }).setView([0.5071, 101.4478], 11);
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(map);
+
+// Peta mini: posisi, peta dasar, dan layer mengikuti Preferensi Peta pengguna
+const P = window.PETA_PREF;
+const map = L.map('mini', { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false })
+    .setView([P.lat, P.lng], Math.max(P.zoom - 1, 3)); // peta mini dibuat satu tingkat lebih jauh
+window.petaTileLayer().addTo(map);
 // Hapus tulisan "Leaflet" dan pindahkan kredit peta ke kiri bawah
 map.attributionControl.setPrefix(false).setPosition('bottomleft');
-@json($area).forEach(a => L.geoJSON(a.geo, { style: { color: a.warna } }).addTo(map));
-@json($titik).forEach(t => L.circleMarker(t, { color: '#dc2626' }).addTo(map));
+if (P.layers.includes('kawasan')) {
+    @json($area).forEach(a => L.geoJSON(a.geo, { style: { color: a.warna } }).addTo(map));
+}
+if (P.layers.includes('kejadian')) {
+    @json($titik).forEach(t => L.circleMarker(t, { color: '#dc2626' }).addTo(map));
+}
 setTimeout(() => map.invalidateSize(), 200);
 </script>
 @endpush

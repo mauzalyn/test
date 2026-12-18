@@ -137,6 +137,7 @@ body{top:0!important;position:static!important}
                     <ul id="hasil" hidden></ul>
                 </div>
             </form>
+            @include('partials.lonceng-notifikasi')
 
             <a href="{{ route('profil.index') }}" style="display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none">
                 @if (auth()->user()->foto)
@@ -202,6 +203,7 @@ body{top:0!important;position:static!important}
   input.addEventListener('focus', () => { if (hasil.children.length) hasil.hidden = false; });
 })();
 </script>
+ @include('partials.peta-pref')
 
 @stack('scripts')
 

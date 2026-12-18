@@ -1,18 +1,22 @@
 @extends('layouts.app')
 @section('content')
 <style>
-.pf h1{margin:0}.pf h3{margin:0 0 10px}.pf h3 i,.baris>summary>i,.baris>a>i,.baris>div>i{color:#2563eb}
+.pf h1{margin:0}.pf h3{margin:0 0 10px}.pf h3 i{color:#2563eb}
 .kepala-pf,.kartu{display:flex;gap:20px;align-items:center}.kepala-pf{margin:6px 0 16px}
 .bulat{width:74px;height:74px;border-radius:50%;background:#dceaff;color:#2563eb;display:grid;place-items:center;font-size:32px}
 .dua-kolom{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:16px;align-items:start}
 .kartu{background:linear-gradient(110deg,#fff 40%,#c4dbff)!important}
 .avatar{width:110px;height:110px;border-radius:50%;object-fit:cover;border:4px solid #fff;box-shadow:0 4px 14px #0002;display:grid;place-items:center;font-size:44px;background:#2563eb;color:#fff}
 .lencana{background:#2563eb;color:#fff;padding:3px 16px;border-radius:20px}
-.baris{border:1px solid #dbe4f6;border-radius:10px;margin-bottom:8px}
-.baris>summary,.baris>a,.baris>div{display:flex;gap:16px;align-items:center;padding:12px 14px;cursor:pointer;color:inherit;text-decoration:none;list-style:none}
-.baris>summary>i,.baris>a>i,.baris>div>i{font-size:22px}.baris span{flex:1}.baris small{display:block;opacity:.7}
-.baris>form{padding:0 14px 10px}.baris select{width:auto;margin:0}
 .pf summary{cursor:pointer}
+
+/* Tema gelap untuk halaman profil */
+body.gelap .pf h3 i{color:#8fbaff}
+body.gelap .bulat{background:#243670;color:#9cc2ff}
+body.gelap .kartu{background:linear-gradient(110deg,#172242 40%,#1f3a7a)!important}
+body.gelap .avatar{border-color:#2f3f6e}
+body.gelap .pf .lencana,body.gelap .pf .lencana *{color:#fff}
+body.gelap .pf summary p{color:#8fbaff}
 </style>
 <div class="pf">
     <a href="{{ route('dashboard.index') }}"><i class="bi bi-house"></i></a> › {{ __('Profil Pengguna') }}
@@ -60,46 +64,9 @@
             </div>
         </div>
         <div>
-            <div class="panel">
-                <h3><i class="bi bi-gear-fill"></i> {{ __('Pengaturan Akun') }}</h3>
-                @foreach (['bahasa' => ['globe', 'Bahasa', ['id' => 'Indonesia', 'en' => 'English']], 'tema' => ['display', 'Tampilan', ['terang' => 'Terang', 'gelap' => 'Gelap']]] as $n => [$ikon, $label, $pilihan])
-                    <div class="baris"><div>
-                        <i class="bi bi-{{ $ikon }}"></i><span><b>{{ __($label) }}</b></span>
-                        <form method="post" action="{{ route('profil.preferensi') }}">
-                            @csrf
-                            <select name="{{ $n }}" aria-label="{{ __($label) }}" onchange="this.form.submit()">
-                                @foreach ($pilihan as $v => $teks)
-                                    <option value="{{ $v }}" @selected(session($n) === $v)>{{ __($teks) }}</option>
-                                @endforeach
-                            </select>
-                        </form>
-                    </div></div>
-                @endforeach
-                <div class="baris"><a href="{{ route('profil.layanan') }}">
-                    <i class="bi bi-people-fill"></i><span><b>User Services</b><small>{{ __('Panduan input data') }}</small></span>›
-                </a></div>
-                <details class="baris">
-                    <summary><i class="bi bi-shield-check"></i><span><b>{{ __('Keamanan') }}</b><small>{{ __('Ubah kata sandi') }}</small></span>›</summary>
-                    <form method="post" action="{{ route('profil.password') }}">
-                        @csrf @method('PUT')
-                        <input type="password" name="password_lama" placeholder="{{ __('Kata sandi lama') }}" required>
-                        <input type="password" name="password" placeholder="{{ __('Kata sandi baru (minimal 8 karakter)') }}" required>
-                        <input type="password" name="password_confirmation" placeholder="{{ __('Ulangi kata sandi baru') }}" required>
-                        <button>{{ __('Simpan') }}</button>
-                    </form>
-                </details>
-                <details class="baris">
-                    <summary><i class="bi bi-image"></i><span><b>{{ __('Foto Profil') }}</b><small>{{ __('Maksimal 2 MB') }}</small></span>›</summary>
-                    <form method="post" action="{{ route('profil.foto') }}" enctype="multipart/form-data">
-                        @csrf
-                        <input type="file" name="foto" accept="image/png,image/jpeg,image/webp" required>
-                        <button>{{ __('Unggah') }}</button>
-                    </form>
-                </details>
-                <form method="post" action="{{ route('logout') }}">
-                    @csrf <button style="background:#dc2626;width:100%">{{ __('Keluar') }}</button>
-                </form>
-            </div>
+            {{-- Pengaturan Akun: Bahasa, Tampilan, Preferensi Peta, Notifikasi Bencana, Layanan Bantuan, Keamanan, Foto Profil, Tentang, Keluar --}}
+            @include('partials.pengaturan-akun')
+
             <div class="panel">
                 <h3><i class="bi bi-info-circle-fill"></i> {{ __('Butuh bantuan?') }}</h3>
                 <p>{{ __('Jika mengalami kendala, silakan hubungi administrator sistem.') }}</p>

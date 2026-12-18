@@ -3,46 +3,35 @@
 namespace App\Observers;
 
 use App\Models\KejadianBanjir;
+use App\Models\User;
+use App\Notifications\KejadianBanjirBaru;
+use Illuminate\Support\Facades\Log;
 
 class KejadianBanjirObserver
 {
-    /**
-     * Handle the KejadianBanjir "created" event.
-     */
-    public function created(KejadianBanjir $kejadianBanjir): void
+    public function created(KejadianBanjir $kejadian): void
     {
-        //
-    }
+        try {
+            $tinggi = (float) ($kejadian->tinggi_air ?? 0);
+            $wilayah = data_get($kejadian, 'wilayah.nama');
 
-    /**
-     * Handle the KejadianBanjir "updated" event.
-     */
-    public function updated(KejadianBanjir $kejadianBanjir): void
-    {
-        //
-    }
+            $data = [
+                'judul' => 'Kejadian banjir baru',
+                'pesan' => ($wilayah ? "Tercatat di {$wilayah}" : 'Kejadian baru tercatat')
+                    . ($tinggi > 0 ? ", tinggi air {$tinggi} cm." : '.'),
+                'tinggi_air' => $tinggi,
+                'url' => route('kejadian-banjir.index'),
+            ];
 
-    /**
-     * Handle the KejadianBanjir "deleted" event.
-     */
-    public function deleted(KejadianBanjir $kejadianBanjir): void
-    {
-        //
-    }
-
-    /**
-     * Handle the KejadianBanjir "restored" event.
-     */
-    public function restored(KejadianBanjir $kejadianBanjir): void
-    {
-        //
-    }
-
-    /**
-     * Handle the KejadianBanjir "force deleted" event.
-     */
-    public function forceDeleted(KejadianBanjir $kejadianBanjir): void
-    {
-        //
+            User::query()->get()->each(function (User $user) use ($tinggi, $data) {
+                $pref = $user->prefNotif();
+                if ($pref['aktif'] && $tinggi >= (float) $pref['ambang']) {
+                    $user->notify(new KejadianBanjirBaru($data));
+                }
+            });
+        } catch (\Throwable $e) {
+            // Gagal kirim notifikasi tidak boleh menggagalkan penyimpanan kejadian.
+            Log::warning('Notifikasi kejadian banjir gagal: '.$e->getMessage());
+        }
     }
 }
