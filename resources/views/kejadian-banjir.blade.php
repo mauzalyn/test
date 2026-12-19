@@ -12,6 +12,7 @@
     $bagian2 = ['tinggi_air'];
     $bagian3 = ['latitude', 'longitude'];
     $bagian4 = ['keterangan'];
+    // 'geojson' tetap dikeluarkan supaya aman kalau field-nya belum dihapus dari controller
     $f1 = collect($fields)->except(array_merge($bagian2, $bagian3, $bagian4, ['password', 'geojson']));
     $f2 = collect($fields)->only($bagian2);
     $f3 = collect($fields)->only($bagian3);
@@ -56,6 +57,7 @@ main>form.fw{padding:24px}
 .fw .fw-status{margin-top:6px;font-size:13px;color:#64708a}
 .fw .fw-status.ok{color:#15803d}
 .fw .fw-status.salah{color:#b91c1c}
+.fw .fw-status.peringatan{color:#b45309}
 .fw .fw-info{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:10px;background:#e6f1ff;color:#0b3d85}
 .fw .fw-info i{margin-top:2px}
 .fw .tombol-simpan{display:block;width:100%;margin-top:16px;padding:12px;text-align:center;border-radius:10px;font-weight:600}
@@ -139,13 +141,16 @@ tr.fw-sedang-ubah td{background:#eef4ff}
         </div>
     @endforeach
 
-    {{-- 3. Lokasi --}}
-    @if ($f3->isNotEmpty())
-        <div class="fw-bagian">
-            <div class="fw-judul">
-                <span class="fw-no">3</span>
-                <div><h3>Lokasi Kejadian</h3><small>Titik koordinat tempat banjir dicatat. Titik ini tampil di peta sebaran banjir.</small></div>
-            </div>
+    {{-- 3. Lokasi kejadian (OpenStreetMap) --}}
+    <div class="fw-bagian">
+        <div class="fw-judul">
+            <span class="fw-no">3</span>
+            <div><h3>Lokasi Kejadian</h3><small>Cari jalan atau kawasan lewat OpenStreetMap, titik koordinat terisi otomatis. Boleh dikosongkan dan dilengkapi nanti.</small></div>
+        </div>
+
+        @include('partials.cari-lokasi-osm')
+
+        @if ($f3->isNotEmpty())
             <div class="fw-dua">
                 @foreach ($f3 as $name => $f)
                     @php $wajib = str_contains($f[2], 'required'); @endphp
@@ -156,8 +161,9 @@ tr.fw-sedang-ubah td{background:#eef4ff}
                     </div>
                 @endforeach
             </div>
-        </div>
-    @endif
+            <span class="fw-bantu">Titik ini tampil di peta sebaran banjir. Terisi otomatis dari hasil pencarian, dan bisa diubah manual.</span>
+        @endif
+    </div>
 
     {{-- 4. Keterangan tambahan --}}
     @foreach ($f4 as $name => $f)
@@ -256,7 +262,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
       locale: 'id',
       dateFormat: 'Y-m-d',   // nilai yang dikirim ke server
       altInput: true,
-      altFormat: 'j F Y',    // tampilan, contoh: 16 Desember 2026
+      altFormat: 'j F Y',    // tampilan, contoh: 19 Desember 2026
       altInputClass: el.className,
       disableMobile: true
     });

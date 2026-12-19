@@ -119,3 +119,16 @@ body.gelap .doc-head .doc-judul{color:var(--t-judul)}
 body.gelap .doc-item{background:var(--kartu2)}
 body.gelap .doc-meta b{color:var(--t-judul)}
 body.gelap .doc-meta small{color:var(--t-redup)}
+
+/* --- Pencarian lokasi Google Maps (Kejadian banjir) --- */
+body.gelap .lg-kotak{background:var(--kartu2);border-color:#34456f}
+body.gelap .lg-kotak h4,
+body.gelap .lg-kotak label,
+body.gelap .lg-hasil li b{color:var(--t-judul)}
+body.gelap .lg-sumber,
+body.gelap .lg-hasil li small,
+body.gelap .lg-st{color:var(--t-redup)}
+body.gelap .lg-st.ok{color:#4ade80}
+body.gelap .lg-st.salah{color:#f87171}
+body.gelap .lg-st.peringatan{color:#fbbf24}
+body.gelap .lg-hasil li{background:#14203f;border-color:var(--garis)}

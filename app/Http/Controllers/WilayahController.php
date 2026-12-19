@@ -42,6 +42,7 @@ class WilayahController extends CrudController
             'q' => 'required|string|min:3|max:100',
             'kecamatan' => 'nullable|string|max:100',
             'kota' => 'nullable|string|max:100',
+            'provinsi' => 'nullable|string|max:100',
         ]);
 
         // buang awalan "Kelurahan"/"Desa" karena di BIG namanya tanpa awalan
@@ -52,14 +53,19 @@ class WilayahController extends CrudController
         if (filled($data['kecamatan'] ?? null)) $where[] = $like('WADMKC', $data['kecamatan']);
         if (filled($data['kota'] ?? null)) $where[] = $like('WADMKK', $data['kota']);
 
-        $res = Http::timeout(25)->retry(1, 500)->acceptJson()->get(self::BIG, [
-            'where' => implode(' AND ', $where),
-            'outFields' => 'OBJECTID,WADMKD,WADMKC,WADMKK,WADMPR',
-            'returnGeometry' => 'false',
-            'orderByFields' => 'WADMKD',
-            'resultRecordCount' => 15,
-            'f' => 'json',
-        ]);
+        try {
+            $res = Http::timeout(25)->retry(1, 500)->acceptJson()->get(self::BIG, [
+                'where' => implode(' AND ', $where),
+                'outFields' => 'OBJECTID,WADMKD,WADMKC,WADMKK,WADMPR',
+                'returnGeometry' => 'false',
+                'orderByFields' => 'WADMKD',
+                'resultRecordCount' => 15,
+                'f' => 'json',
+            ]);
+        } catch (\Throwable $e) {
+            report($e);   // tercatat di storage/logs/laravel.log
+            return response()->json(['pesan' => 'Tidak bisa terhubung ke layanan BIG: '.$e->getMessage()], 502);
+        }
 
         $json = $res->json();
         if (! $res->ok() || isset($json['error'])) {
@@ -72,7 +78,9 @@ class WilayahController extends CrudController
             'kecamatan' => $f['attributes']['WADMKC'],
             'kota' => $f['attributes']['WADMKK'],
             'provinsi' => $f['attributes']['WADMPR'],
-        ])->values());
+        ])->when(filled($data['provinsi'] ?? null), fn ($c) => $c->filter(
+            fn ($d) => str_contains(mb_strtoupper((string) $d['provinsi']), mb_strtoupper($data['provinsi']))
+        ))->values());
     }
 
     // Ambil batas (polygon) satu desa/kelurahan dalam format GeoJSON
@@ -80,16 +88,21 @@ class WilayahController extends CrudController
     {
         $offset = ['ringkas' => 0.0001, 'sedang' => 0.00004, 'detail' => 0.00001][$request->query('detail', 'sedang')] ?? 0.00004;
 
-        $res = Http::timeout(40)->retry(1, 500)->get(self::BIG, [
-            'where' => "OBJECTID = $id",
-            'outFields' => 'WADMKD,WADMKC,WADMKK,WADMPR',
-            'returnGeometry' => 'true',
-            'returnZ' => 'false',
-            'outSR' => 4326,
-            'maxAllowableOffset' => $offset,
-            'geometryPrecision' => 6,
-            'f' => 'geojson',
-        ]);
+        try {
+            $res = Http::timeout(40)->retry(1, 500)->get(self::BIG, [
+                'where' => "OBJECTID = $id",
+                'outFields' => 'WADMKD,WADMKC,WADMKK,WADMPR',
+                'returnGeometry' => 'true',
+                'returnZ' => 'false',
+                'outSR' => 4326,
+                'maxAllowableOffset' => $offset,
+                'geometryPrecision' => 6,
+                'f' => 'geojson',
+            ]);
+        } catch (\Throwable $e) {
+            report($e);
+            return response()->json(['pesan' => 'Tidak bisa terhubung ke layanan BIG: '.$e->getMessage()], 502);
+        }
 
         $json = $res->json();
         if (! $res->ok() || isset($json['error']) || empty($json['features'])) {

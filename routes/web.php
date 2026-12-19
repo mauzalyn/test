@@ -32,12 +32,28 @@ Route::middleware(['auth'])->group(function () {
     Route::get('analisis', [C\AnalisisSpasialController::class, 'index'])->name('analisis.index');
     Route::post('analisis/nilai', [C\AnalisisSpasialController::class, 'nilai'])->name('analisis.nilai');
     Route::post('analisis/proses', [C\AnalisisSpasialController::class, 'proses'])->name('analisis.proses');
+
+    // BARU: pencarian batas desa/kelurahan, dipakai bersama oleh halaman Wilayah dan Zona risiko.
+    // Urutan sumber: cache -> BIG -> BIG cadangan -> OpenStreetMap. Dibatasi 20 permintaan per menit per pengguna.
+    Route::get('batas-wilayah/cari', [C\BatasWilayahController::class, 'cari'])
+        ->middleware('throttle:20,1')
+        ->name('batas-wilayah.cari');
+
+    // Wilayah: pencarian nama + ambil batas dari data BIG
     Route::get('wilayah/cari', [C\WilayahController::class, 'cari'])->name('wilayah.cari');
+    Route::get('wilayah/batas-desa', [C\WilayahController::class, 'batasDesa'])->name('wilayah.batas-desa');
+    Route::get('wilayah/batas-desa/{id}', [C\WilayahController::class, 'batasDesaDetail'])->whereNumber('id')->name('wilayah.batas-desa.detail');
     Route::resource('wilayah', C\WilayahController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    // Kejadian banjir: lokasi dicari lewat OpenStreetMap langsung dari browser,
+    // jadi tidak perlu route khusus (route lokasi-google dihapus).
     Route::resource('kejadian-banjir', C\KejadianBanjirController::class)->only(['index', 'store', 'update', 'destroy']);
+
+    // Zona risiko: ambil batas dari data BIG
     Route::get('kawasan-rawan/batas-desa', [C\KawasanRawanBanjirController::class, 'batasDesa'])->name('kawasan-rawan.batas-desa');
     Route::get('kawasan-rawan/batas-desa/{id}', [C\KawasanRawanBanjirController::class, 'batasDesaDetail'])->whereNumber('id')->name('kawasan-rawan.batas-desa.detail');
     Route::resource('kawasan-rawan', C\KawasanRawanBanjirController::class)->only(['index', 'store', 'update', 'destroy']);
+
     Route::resource('petugas', C\PetugasController::class)
         ->only(['index', 'store', 'edit', 'update', 'destroy'])
         ->parameters(['petugas' => 'petugas']);

@@ -19,6 +19,7 @@ class KejadianBanjirController extends CrudController
             'tinggi_air' => ['Tinggi air (cm)', 'number', 'required|integer|min:0'],
             'latitude' => ['Latitude', 'text', 'nullable|numeric|between:-90,90'],
             'longitude' => ['Longitude', 'text', 'nullable|numeric|between:-180,180'],
+            'geojson' => ['Area terdampak (GeoJSON)', 'textarea', 'nullable|json'],
             'keterangan' => ['Keterangan', 'textarea', 'nullable|string'],
         ];
     }

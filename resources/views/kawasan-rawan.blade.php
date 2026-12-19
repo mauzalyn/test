@@ -37,7 +37,6 @@ main>form.fw{padding:24px}
 .fw .fw-judul h3{margin:0;font-size:16px;color:#0b2a66}
 .fw .fw-judul small{display:block;color:#64708a}
 .fw .fw-dua{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.fw .fw-tiga{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
 .fw label.fw-l{display:block;margin-bottom:5px;font-weight:600;color:#0b2a66}
 .fw label.fw-l b{color:#dc2626}
 .fw input,.fw select,.fw textarea{max-width:none;margin-bottom:4px;background:#fff}
@@ -55,17 +54,6 @@ main>form.fw{padding:24px}
 .fw .fw-status.ok{color:#15803d}
 .fw .fw-status.salah{color:#b91c1c}
 .fw .fw-status.peringatan{color:#b45309}
-
-/* Pencarian data BIG */
-.fw .fw-big{margin-bottom:16px;padding:16px;border-radius:12px;background:#fff;border:1px solid #d5e2fb}
-.fw .fw-big h4{margin:0 0 4px;color:#0b2a66}
-.fw .fw-big .sumber{font-size:12px;color:#64708a;margin-bottom:12px}
-.fw .fw-big .cari-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:10px;border-radius:10px;font-weight:600}
-.fw .fw-hasil{list-style:none;margin:12px 0 0;padding:0}
-.fw .fw-hasil li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid #e6eaf6;border-radius:10px;margin-bottom:8px;background:#f9fbff}
-.fw .fw-hasil li b{display:block;color:#0b1f4d}
-.fw .fw-hasil li small{color:#64708a}
-.fw .fw-hasil li button{flex:none;padding:6px 12px;font-size:13px;white-space:nowrap}
 .fw #pratinjau-kotak{display:none;margin-top:14px}
 .fw #pratinjau{height:260px;border-radius:10px;overflow:hidden;isolation:isolate}
 
@@ -78,7 +66,7 @@ main>form.fw{padding:24px}
 .fw-lencana.ada{background:#dcfce7;color:#15803d}
 .fw-lencana.belum{background:#ffedd5;color:#ea580c}
 tr.fw-sedang-ubah td{background:#eef4ff}
-@media(max-width:700px){.fw .fw-dua,.fw .fw-tiga{grid-template-columns:1fr}}
+@media(max-width:700px){.fw .fw-dua{grid-template-columns:1fr}}
 </style>
 
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
@@ -133,26 +121,8 @@ tr.fw-sedang-ubah td{background:#eef4ff}
                 <div><h3>Area Kawasan pada Peta</h3><small>Tentukan batas kawasan agar dapat ditampilkan sebagai area di peta. Boleh dikosongkan dan dilengkapi nanti.</small></div>
             </div>
 
-            <div class="fw-big">
-                <h4><i class="bi bi-cloud-download"></i> Ambil batas dari data BIG</h4>
-                <div class="sumber">Sumber: Badan Informasi Geospasial (BIG), Batas Wilayah Administrasi Desa/Kelurahan.</div>
-                <div class="fw-tiga">
-                    <div><label class="fw-l" for="big-nama">Desa/Kelurahan</label><input id="big-nama" placeholder="Contoh: Simpang Tiga" autocomplete="off"></div>
-                    <div><label class="fw-l" for="big-kec">Kecamatan</label><input id="big-kec" placeholder="Opsional" autocomplete="off"></div>
-                    <div><label class="fw-l" for="big-kota">Kota/Kabupaten</label><input id="big-kota" placeholder="Contoh: Pekanbaru" autocomplete="off"></div>
-                </div>
-                <div style="max-width:260px;margin-top:6px">
-                    <label class="fw-l" for="big-detail">Tingkat detail batas</label>
-                    <select id="big-detail">
-                        <option value="ringkas">Ringkas (file kecil)</option>
-                        <option value="sedang" selected>Sedang (disarankan)</option>
-                        <option value="detail">Detail (file besar)</option>
-                    </select>
-                </div>
-                <button type="button" class="cari-big" id="big-cari"><i class="bi bi-search"></i> Cari di data BIG</button>
-                <div id="big-status" class="fw-status"></div>
-                <ul id="big-hasil" class="fw-hasil"></ul>
-            </div>
+            {{-- Pencarian batas: BIG -> BIG cadangan -> OpenStreetMap (partials/cari-batas-wilayah.blade.php) --}}
+            @include('partials.cari-batas-wilayah', ['pakaiDetail' => true])
 
             <div class="fw-geo">
                 <label class="fw-l" for="{{ $name }}"><i class="bi bi-braces"></i> Data GeoJSON</label>
@@ -162,7 +132,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
                     <label class="fw-file"><i class="bi bi-upload"></i> Unggah file .geojson
                         <input type="file" id="geo-file" accept=".geojson,.json,application/geo+json,application/json">
                     </label>
-                    <a class="fw-geo-link" href="https://geojson.io" target="_blank" rel="noopener">Gambar sendiri di geojson.io →</a>
+                    <a class="fw-geo-link" href="https://geoservices.big.go.id/rbi/rest/services/BATASWILAYAH/BATAS_DESAKEL_AR/MapServer/0/query" target="_blank" rel="noopener">Cari sendiri di BIG Service →</a>
                 </div>
                 <div id="geo-status" class="fw-status"></div>
                 <div id="pratinjau-kotak">
@@ -250,8 +220,6 @@ tr.fw-sedang-ubah td{background:#eef4ff}
   if (!ta) return;
   const stGeo = document.getElementById('geo-status'), file = document.getElementById('geo-file');
   const kotakPrev = document.getElementById('pratinjau-kotak');
-  const URL_CARI = @json(route('kawasan-rawan.batas-desa'));
-  const URL_DETAIL = @json(url('kawasan-rawan/batas-desa'));
   let peta, lapisan, timer;
 
   /* ---------- Cek format + pratinjau ---------- */
@@ -292,6 +260,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
     const b = lapisan.getBounds();
     if (b.isValid()) peta.fitBounds(b, { padding: [20, 20] });
   }
+  // juga terpicu saat hasil pencarian batas ditulis ke kolom ini oleh partial
   ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(cekGeo, 400); });
   file.addEventListener('change', () => {
     const f = file.files[0]; if (!f) return;
@@ -301,67 +270,13 @@ tr.fw-sedang-ubah td{background:#eef4ff}
   });
   ta.form.addEventListener('reset', () => setTimeout(cekGeo));
 
-  /* ---------- Pencarian data BIG ---------- */
-  const nama = document.getElementById('big-nama'), kec = document.getElementById('big-kec'), kota = document.getElementById('big-kota');
-  const detail = document.getElementById('big-detail'), tombol = document.getElementById('big-cari');
-  const stBig = document.getElementById('big-status'), daftar = document.getElementById('big-hasil');
-
-  function status(teks, kelas = '') { stBig.className = 'fw-status ' + kelas; stBig.textContent = teks; }
-
-  async function cariBig() {
-    const q = nama.value.trim();
-    daftar.replaceChildren();
-    if (q.length < 3) { status('Ketik minimal 3 huruf nama desa/kelurahan.', 'salah'); return; }
-    status('Mencari di data BIG...');
-    tombol.disabled = true;
-    try {
-      const p = new URLSearchParams({ q, kecamatan: kec.value.trim(), kota: kota.value.trim() });
-      const res = await fetch(URL_CARI + '?' + p, { headers: { Accept: 'application/json' } });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.pesan || 'Gagal mencari.');
-      if (!data.length) { status('Tidak ada hasil. Coba ejaan lain atau kosongkan filter kecamatan/kota.', 'peringatan'); return; }
-      status(data.length + ' hasil ditemukan. Pilih yang sesuai.', 'ok');
-      data.forEach(d => {
-        const li = document.createElement('li');
-        const info = document.createElement('div');
-        const b = document.createElement('b'); b.textContent = d.desa;
-        const s = document.createElement('small'); s.textContent = 'Kec. ' + d.kecamatan + ' · ' + d.kota + ' · ' + d.provinsi;
-        info.append(b, s);
-        const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = 'Pakai batas ini';
-        btn.onclick = () => ambilBatas(d, btn);
-        li.append(info, btn);
-        daftar.append(li);
-      });
-    } catch (e) {
-      status(e.message, 'salah');
-    } finally { tombol.disabled = false; }
-  }
-
-  async function ambilBatas(d, btn) {
-    const awal = btn.textContent;
-    btn.disabled = true; btn.textContent = 'Mengambil...';
-    status('Mengambil batas ' + d.desa + '...');
-    try {
-      const res = await fetch(URL_DETAIL + '/' + d.id + '?detail=' + detail.value, { headers: { Accept: 'application/json' } });
-      const geo = await res.json();
-      if (!res.ok) throw new Error(geo.pesan || 'Gagal mengambil batas.');
-      ta.value = JSON.stringify(geo);
-      cekGeo();
-      status('✓ Batas ' + d.desa + ' berhasil dimasukkan ke kolom GeoJSON.', 'ok');
-    } catch (e) {
-      status(e.message, 'salah');
-    } finally { btn.disabled = false; btn.textContent = awal; }
-  }
-
-  tombol.addEventListener('click', cariBig);
-  [nama, kec, kota].forEach(el => el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cariBig(); } }));
-
-  // Isi otomatis nama pencarian dari pilihan wilayah
+  /* ---------- Isi otomatis nama desa pencarian dari pilihan Wilayah ---------- */
+  const namaCari = document.getElementById('bw-desa'); // kolom milik partial cari-batas-wilayah
   const pilihWilayah = document.querySelector('select[name*="wilayah"]');
   function isiDariWilayah() {
-    if (!pilihWilayah || !pilihWilayah.value) return;
+    if (!namaCari || !pilihWilayah || !pilihWilayah.value) return;
     const teks = pilihWilayah.options[pilihWilayah.selectedIndex].text;
-    nama.value = teks.replace(/^(kelurahan|kel\.?|desa)\s+/i, '').trim();
+    namaCari.value = teks.replace(/^(kelurahan|kel\.?|desa)\s+/i, '').trim();
   }
   pilihWilayah?.addEventListener('change', isiDariWilayah);
   if (!ta.value.trim()) isiDariWilayah();
