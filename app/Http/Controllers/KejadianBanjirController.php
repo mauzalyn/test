@@ -14,7 +14,7 @@ class KejadianBanjirController extends CrudController
     protected function fields(?int $id = null): array
     {
         return [
-            'wilayah_id' => ['Wilayah', 'select', 'required|exists:wilayah,id', Wilayah::pluck('nama', 'id')],
+            'wilayah_id' => ['Wilayah', 'select', 'required|exists:wilayah,id', Wilayah::orderBy('kecamatan')->pluck('kecamatan', 'id')],
             'tanggal' => ['Tanggal', 'date', 'required|date'],
             'tinggi_air' => ['Tinggi air (cm)', 'number', 'required|integer|min:0'],
             'latitude' => ['Latitude', 'text', 'nullable|numeric|between:-90,90'],

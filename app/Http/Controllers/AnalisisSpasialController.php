@@ -18,7 +18,7 @@ class AnalisisSpasialController extends Controller
     public function index()
     {
         return view('analisis', [
-            'wilayahs'   => Wilayah::orderBy('nama')->get(),
+           'wilayahs'   => Wilayah::orderBy('kecamatan')->get(),
             'parameters' => ParameterKerawanan::orderBy('id')->get(),
             'nilais'     => NilaiParameter::with(['wilayah', 'parameter'])
                                 ->orderBy('wilayah_id')

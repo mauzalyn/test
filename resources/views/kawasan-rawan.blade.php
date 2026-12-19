@@ -11,14 +11,22 @@
 
     // Petunjuk per kolom (dicocokkan dari nama kolom)
     $petunjuk = fn (string $n) => match (true) {
-        str_contains($n, 'wilayah') => 'Pilih wilayah administrasi tempat kawasan rawan banjir berada.',
-        str_contains($n, 'kategori') => 'Pilih tingkat kerawanan berdasarkan hasil identifikasi atau data analisis yang ada.',
-        $n === 'nama' => 'Masukkan nama kawasan yang berpotensi terdampak banjir. Gunakan nama jalan, lingkungan, permukiman, atau lokasi yang dikenal.',
+        str_contains($n, 'wilayah') => 'Pilih kecamatan tempat kelurahan ini berada. Kecamatan harus sudah diinput di halaman Wilayah.',
+        str_contains($n, 'kategori') => 'Pilih tingkat kerawanan kelurahan. Warna kelurahan di peta mengikuti kategori ini.',
+        $n === 'nama' => 'Masukkan nama kelurahan, misalnya Simpang Tiga. Nama ini juga dipakai untuk mencari batasnya.',
         default => null,
     };
-    $contoh = fn (string $n) => $n === 'nama' ? 'Contoh: Kawasan Permukiman Jalan Sudirman' : null;
+    $contoh = fn (string $n) => $n === 'nama' ? 'Contoh: Simpang Tiga' : null;
 
     $cols = collect($fields)->reject(fn ($f, $n) => in_array($n, ['password', 'geojson']));
+
+    // Data untuk JavaScript: kecamatan induk (nama, kota, batas) dan warna tiap kategori
+    $wilayahJs = ($wilayahs ?? collect())->mapWithKeys(fn ($w) => [$w->id => [
+        'kec' => $w->kecamatan,
+        'kota' => $w->kota,
+        'geo' => filled($w->geojson) ? json_decode($w->geojson) : null,
+    ]]);
+    $warnaJs = ($warnaKategori ?? collect());
 @endphp
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
@@ -55,7 +63,7 @@ main>form.fw{padding:24px}
 .fw .fw-status.salah{color:#b91c1c}
 .fw .fw-status.peringatan{color:#b45309}
 .fw #pratinjau-kotak{display:none;margin-top:14px}
-.fw #pratinjau{height:260px;border-radius:10px;overflow:hidden;isolation:isolate}
+.fw #pratinjau{height:300px;border-radius:10px;overflow:hidden;isolation:isolate}
 
 .fw .fw-tips{display:flex;gap:10px;align-items:flex-start;margin-top:18px;padding:12px 14px;border-radius:10px;background:#e6f1ff;color:#0b3d85}
 .fw .fw-tips i{margin-top:2px}
@@ -70,22 +78,22 @@ tr.fw-sedang-ubah td{background:#eef4ff}
 </style>
 
 <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">
-    <div class="panel fw-stat"><span class="ik"><i class="bi bi-exclamation-triangle"></i></span><div><b>{{ $total }}</b><span>Total kawasan rawan banjir</span></div></div>
-    <div class="panel fw-stat"><span class="ik"><i class="bi bi-map"></i></span><div><b>{{ $adaPeta }} dari {{ $total }}</b><span>Sudah punya area di peta</span></div></div>
+    <div class="panel fw-stat"><span class="ik"><i class="bi bi-exclamation-triangle"></i></span><div><b>{{ $total }}</b><span>Total zona risiko (kelurahan)</span></div></div>
+    <div class="panel fw-stat"><span class="ik"><i class="bi bi-map"></i></span><div><b>{{ $adaPeta }} dari {{ $total }}</b><span>Sudah punya batas di peta</span></div></div>
 </div>
 
 <form class="fw" method="post" action="{{ $edit ? route($route.'.update', $edit->id) : route($route.'.store') }}">
     @csrf
     @if ($edit) @method('PUT') @endif
 
-    <h2>{{ $edit ? 'Ubah Data Kawasan Rawan Banjir' : 'Input Data Kawasan Rawan Banjir' }}</h2>
-    <p class="fw-sub">Daftarkan lokasi yang memiliki potensi terdampak banjir untuk ditampilkan pada peta SIG Banjir. Tanda <b style="color:#dc2626">*</b> wajib diisi.</p>
+    <h2>{{ $edit ? 'Ubah Zona Risiko' : 'Input Zona Risiko' }}</h2>
+    <p class="fw-sub">Zona risiko dicatat per kelurahan di dalam sebuah kecamatan. Di peta, kecamatan terbagi menjadi kelurahan yang diwarnai sesuai kategori risikonya. Tanda <b style="color:#dc2626">*</b> wajib diisi.</p>
 
-    {{-- 1. Informasi kawasan --}}
+    {{-- 1. Informasi kelurahan --}}
     <div class="fw-bagian">
         <div class="fw-judul">
             <span class="fw-no">1</span>
-            <div><h3>Informasi Kawasan</h3><small>Identitas dan tingkat kerawanan kawasan.</small></div>
+            <div><h3>Informasi Kelurahan</h3><small>Kecamatan induk, nama kelurahan, dan tingkat kerawanan.</small></div>
         </div>
         <div class="fw-dua">
             @foreach ($f1 as $name => $f)
@@ -113,16 +121,19 @@ tr.fw-sedang-ubah td{background:#eef4ff}
         </div>
     </div>
 
-    {{-- 2. Area kawasan pada peta --}}
+    {{-- 2. Batas kelurahan pada peta --}}
     @foreach ($fGeo as $name => $f)
         <div class="fw-bagian">
             <div class="fw-judul">
                 <span class="fw-no">2</span>
-                <div><h3>Area Kawasan pada Peta</h3><small>Tentukan batas kawasan agar dapat ditampilkan sebagai area di peta. Boleh dikosongkan dan dilengkapi nanti.</small></div>
+                <div><h3>Batas Kelurahan pada Peta</h3><small>Ambil otomatis dari BIG berdasarkan nama kelurahan dan kecamatan yang dipilih. Boleh dikosongkan dan dilengkapi nanti.</small></div>
             </div>
 
-            {{-- Pencarian batas: BIG -> BIG cadangan -> OpenStreetMap (partials/cari-batas-wilayah.blade.php) --}}
-            @include('partials.cari-batas-wilayah', ['pakaiDetail' => true])
+            {{-- Kecamatan dan kota diisi otomatis dari pilihan Kecamatan di atas --}}
+            <input type="hidden" id="kec-induk">
+            <input type="hidden" id="kota-induk">
+
+            @include('partials.cari-batas-wilayah', ['mode' => 'kelurahan', 'desaId' => 'nama', 'kecId' => 'kec-induk', 'kotaId' => 'kota-induk', 'pakaiDetail' => true])
 
             <div class="fw-geo">
                 <label class="fw-l" for="{{ $name }}"><i class="bi bi-braces"></i> Data GeoJSON</label>
@@ -136,7 +147,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
                 </div>
                 <div id="geo-status" class="fw-status"></div>
                 <div id="pratinjau-kotak">
-                    <label class="fw-l">Pratinjau area</label>
+                    <label class="fw-l">Pratinjau (garis abu-abu = kecamatan, area berwarna = kelurahan)</label>
                     <div id="pratinjau"></div>
                 </div>
             </div>
@@ -145,10 +156,10 @@ tr.fw-sedang-ubah td{background:#eef4ff}
 
     <div class="fw-tips">
         <i class="bi bi-lightbulb"></i>
-        <span><b>Tips pengisian.</b> Pastikan data yang dimasukkan sesuai dengan kondisi sebenarnya, karena akan dipakai untuk analisis dan ditampilkan di peta. Batas desa/kelurahan dari BIG adalah batas administrasi, sehingga kawasan rawan yang lebih sempit sebaiknya digambar sendiri.</span>
+        <span><b>Tips pengisian.</b> Isi nama kelurahan persis seperti di data BIG (tanpa kata "Kelurahan"), lalu pilih kecamatannya. Setiap kelurahan hanya perlu diinput sekali.</span>
     </div>
 
-    <button class="tombol-simpan"><i class="bi bi-floppy"></i> {{ $edit ? 'Simpan Perubahan' : 'Simpan Data Kawasan Rawan' }}</button>
+    <button class="tombol-simpan"><i class="bi bi-floppy"></i> {{ $edit ? 'Simpan Perubahan' : 'Simpan Zona Risiko' }}</button>
     @if ($edit)
         <a class="batal" href="{{ route($route.'.index') }}">Batal</a>
     @else
@@ -159,10 +170,10 @@ tr.fw-sedang-ubah td{background:#eef4ff}
 <div class="panel" style="padding:20px">
     <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px">
         <div>
-            <b style="font-size:16px">Daftar Kawasan Rawan Banjir</b><br>
-            <span style="color:#64708a">Seluruh kawasan yang sudah tercatat di sistem.</span>
+            <b style="font-size:16px">Daftar Zona Risiko</b><br>
+            <span style="color:#64708a">Seluruh kelurahan yang sudah tercatat di sistem.</span>
         </div>
-        <span style="background:#e8f0ff;color:#2563eb;padding:3px 10px;border-radius:20px;font-size:12px">{{ $items->total() }} kawasan</span>
+        <span style="background:#e8f0ff;color:#2563eb;padding:3px 10px;border-radius:20px;font-size:12px">{{ $items->total() }} kelurahan</span>
     </div>
 
     <div class="scroll">
@@ -170,7 +181,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
             <tr style="font-size:12px;text-transform:uppercase;color:#64708a">
                 <th>No</th>
                 @foreach ($cols as $name => $f) <th>{{ $f[0] }}</th> @endforeach
-                <th>Area peta</th><th>Aksi</th>
+                <th>Batas peta</th><th>Aksi</th>
             </tr>
             @forelse ($items as $item)
                 @php $punyaPeta = filled($item->geojson); @endphp
@@ -187,7 +198,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
                     <td>
                         <div style="display:flex;gap:8px">
                             <a href="{{ route($route.'.index', ['edit' => $item->id]) }}" style="padding:7px 14px;border-radius:8px;background:#f59e0b;color:#fff;text-decoration:none;white-space:nowrap"><i class="bi bi-pencil-square"></i> Ubah</a>
-                            <form method="post" action="{{ route($route.'.destroy', $item->id) }}" onsubmit="return confirm('Hapus kawasan ini beserta data terkait?')">
+                            <form method="post" action="{{ route($route.'.destroy', $item->id) }}" onsubmit="return confirm('Hapus zona risiko ini beserta data terkait?')">
                                 @csrf @method('DELETE')
                                 <button style="background:#dc2626;box-shadow:none;white-space:nowrap"><i class="bi bi-trash"></i> Hapus</button>
                             </form>
@@ -202,7 +213,7 @@ tr.fw-sedang-ubah td{background:#eef4ff}
 
     @if ($items->hasPages())
         <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px">
-            <span style="color:#64708a;font-size:12px">Menampilkan {{ $items->firstItem() }}-{{ $items->lastItem() }} dari {{ $items->total() }} kawasan</span>
+            <span style="color:#64708a;font-size:12px">Menampilkan {{ $items->firstItem() }}-{{ $items->lastItem() }} dari {{ $items->total() }} kelurahan</span>
             <div style="display:flex;gap:12px;align-items:center">
                 @if (! $items->onFirstPage()) <a href="{{ $items->previousPageUrl() }}" style="color:#2563eb;text-decoration:none">« Sebelumnya</a> @endif
                 <span>Halaman {{ $items->currentPage() }} dari {{ $items->lastPage() }}</span>
@@ -218,19 +229,41 @@ tr.fw-sedang-ubah td{background:#eef4ff}
 (() => {
   const ta = document.getElementById('geojson');
   if (!ta) return;
+  const WIL = @json($wilayahJs);      // id kecamatan => {kec, kota, geo}
+  const WARNA = @json($warnaJs);      // id kategori => warna
   const stGeo = document.getElementById('geo-status'), file = document.getElementById('geo-file');
   const kotakPrev = document.getElementById('pratinjau-kotak');
-  let peta, lapisan, timer;
+  const selWilayah = document.getElementById('wilayah_id');
+  const selKategori = document.getElementById('kategori_id');
+  let peta, lapKec, lapKel, timer;
 
-  /* ---------- Cek format + pratinjau ---------- */
   function ukuran(teks) {
     const kb = new Blob([teks]).size / 1024;
     return kb >= 1024 ? (kb / 1024).toFixed(1) + ' MB' : Math.round(kb) + ' KB';
   }
+  const warnaDipilih = () => WARNA[selKategori?.value] || '#dc2626';
+
+  // Gambar latar kecamatan (abu-abu) dan kelurahan (warna kategori). g boleh null.
+  function gambar(g) {
+    const kec = WIL[selWilayah?.value]?.geo;
+    if (!g && !kec) { kotakPrev.style.display = 'none'; return; }
+    kotakPrev.style.display = 'block';
+    if (!peta) {
+      peta = L.map('pratinjau', { scrollWheelZoom: false }).setView([0.5071, 101.4478], 12);
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(peta);
+    }
+    lapKec?.remove(); lapKel?.remove();
+    lapKec = kec ? L.geoJSON(kec, { style: { color: '#64748b', weight: 2, fillOpacity: .05, dashArray: '4' }, interactive: false }).addTo(peta) : null;
+    lapKel = g ? L.geoJSON(g, { style: { color: warnaDipilih(), weight: 2, fillOpacity: .45 } }).addTo(peta) : null;
+    peta.invalidateSize();
+    const b = (lapKel || lapKec).getBounds();
+    if (b.isValid()) peta.fitBounds(b, { padding: [20, 20] });
+  }
+
   function cekGeo() {
     const v = ta.value.trim();
     stGeo.className = 'fw-status';
-    if (!v) { stGeo.textContent = 'Belum diisi. Kawasan tanpa area tidak akan tampil di peta.'; kotakPrev.style.display = 'none'; return; }
+    if (!v) { stGeo.textContent = 'Belum diisi. Kelurahan tanpa batas tidak akan berwarna di peta.'; gambar(null); return; }
     try {
       const g = JSON.parse(v);
       const tipe = g?.type === 'FeatureCollection'
@@ -241,26 +274,22 @@ tr.fw-sedang-ubah td{background:#eef4ff}
       stGeo.classList.add(besar ? 'peringatan' : 'ok');
       stGeo.textContent = '✓ Format GeoJSON valid (' + tipe + '), ukuran ' + ukuran(v) + '.'
         + (besar ? ' Ukuran cukup besar. Jika gagal disimpan, pilih tingkat detail yang lebih ringkas.' : '');
-      tampilPratinjau(g);
+      gambar(g);
     } catch (e) {
       stGeo.classList.add('salah');
       stGeo.textContent = '✗ Format GeoJSON belum valid. Periksa kembali kode yang ditempel.';
-      kotakPrev.style.display = 'none';
+      gambar(null);
     }
   }
-  function tampilPratinjau(g) {
-    kotakPrev.style.display = 'block';
-    if (!peta) {
-      peta = L.map('pratinjau', { scrollWheelZoom: false }).setView([0.5071, 101.4478], 12);
-      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap' }).addTo(peta);
-    }
-    lapisan?.remove();
-    lapisan = L.geoJSON(g, { style: { color: '#dc2626', weight: 2, fillOpacity: .2 } }).addTo(peta);
-    peta.invalidateSize();
-    const b = lapisan.getBounds();
-    if (b.isValid()) peta.fitBounds(b, { padding: [20, 20] });
+
+  // Kecamatan dan kota untuk pencarian batas diambil dari pilihan Kecamatan
+  function sinkronWilayah() {
+    const w = WIL[selWilayah?.value];
+    document.getElementById('kec-induk').value = w?.kec || '';
+    document.getElementById('kota-induk').value = w?.kota || '';
+    cekGeo();
   }
-  // juga terpicu saat hasil pencarian batas ditulis ke kolom ini oleh partial
+
   ta.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(cekGeo, 400); });
   file.addEventListener('change', () => {
     const f = file.files[0]; if (!f) return;
@@ -268,20 +297,11 @@ tr.fw-sedang-ubah td{background:#eef4ff}
     r.onload = () => { ta.value = r.result; cekGeo(); };
     r.readAsText(f); file.value = '';
   });
-  ta.form.addEventListener('reset', () => setTimeout(cekGeo));
+  ta.form.addEventListener('reset', () => setTimeout(sinkronWilayah));
+  selWilayah?.addEventListener('change', sinkronWilayah);
+  selKategori?.addEventListener('change', cekGeo);
 
-  /* ---------- Isi otomatis nama desa pencarian dari pilihan Wilayah ---------- */
-  const namaCari = document.getElementById('bw-desa'); // kolom milik partial cari-batas-wilayah
-  const pilihWilayah = document.querySelector('select[name*="wilayah"]');
-  function isiDariWilayah() {
-    if (!namaCari || !pilihWilayah || !pilihWilayah.value) return;
-    const teks = pilihWilayah.options[pilihWilayah.selectedIndex].text;
-    namaCari.value = teks.replace(/^(kelurahan|kel\.?|desa)\s+/i, '').trim();
-  }
-  pilihWilayah?.addEventListener('change', isiDariWilayah);
-  if (!ta.value.trim()) isiDariWilayah();
-
-  cekGeo();
+  sinkronWilayah();
 })();
 </script>
 @endpush

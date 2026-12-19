@@ -21,7 +21,7 @@ abstract class CrudController extends Controller
             'model' => $this->model,
             'fields' => $this->fields(),
             'items' => $this->model::latest()
-                ->when($this->route === 'wilayah' && $request->filled('q'), fn ($query) => $query->where('nama', 'like', '%'.$request->q.'%'))
+                ->when($this->route === 'wilayah' && $request->filled('q'), fn ($query) => $query->where('kecamatan', 'like', '%'.$request->q.'%'))
                 ->paginate(10)->withQueryString(),
             'edit' => $request->filled('edit') ? $this->model::findOrFail($request->edit) : null,
         ]);

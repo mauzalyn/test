@@ -272,6 +272,171 @@ class BatasWilayahService
     }
 
     /* ------------------------------------------------------------------
+     |  BARU: batas satu KECAMATAN utuh (berisi semua kelurahan di dalamnya)
+     * ----------------------------------------------------------------*/
+
+    /**
+     * Cari batas satu kecamatan. Hasilnya FeatureCollection berisi semua kelurahan
+     * di kecamatan itu, jadi tampil di peta sebagai satu kecamatan utuh.
+     * Urutan: cache -> BIG -> BIG cadangan -> OpenStreetMap.
+     *
+     * @return array{geojson:array,sumber:string,jumlah:int,atribusi:?string,dari_cache:bool}
+     * @throws BatasWilayahGagal
+     */
+    public function cariKecamatan(string $kecamatan, ?string $kota = null, string $detail = 'sedang', bool $segarkan = false): array
+    {
+        $kecamatan = trim($kecamatan);
+        $kota = trim((string) $kota) ?: null;
+
+        if ($kecamatan === '') {
+            throw new BatasWilayahGagal('Nama kecamatan belum diisi.', [], 422);
+        }
+
+        $kunci = 'batas-wilayah:kec:' . md5(mb_strtolower("$kecamatan|$kota|$detail"));
+        if (! $segarkan && is_array($simpan = Cache::get($kunci))) {
+            return $simpan + ['dari_cache' => true];
+        }
+
+        $rincian = [];
+        $adaGalat = false;
+
+        foreach (config('batas_wilayah.sumber') as $kode) {
+            $label = config("batas_wilayah.label.$kode", $kode);
+
+            try {
+                $fc = match ($kode) {
+                    'big' => $this->cariBigKecamatan('utama', $kecamatan, $kota, $detail),
+                    'big_cadangan' => $this->cariBigKecamatan('cadangan', $kecamatan, $kota, $detail),
+                    'osm' => $this->cariOsmKecamatan($kecamatan, $kota, $detail),
+                    default => throw new LogicException("Sumber \"$kode\" tidak dikenal."),
+                };
+            } catch (Throwable $e) {
+                $adaGalat = true;
+                $rincian[$label] = $this->ramah($e);
+                Log::warning("Batas kecamatan: sumber $kode gagal", ['kecamatan' => $kecamatan, 'galat' => $e->getMessage()]);
+                continue;
+            }
+
+            if ($fc) {
+                $hasil = [
+                    'geojson' => $fc,
+                    'sumber' => $label,
+                    'jumlah' => count($fc['features']),
+                    'atribusi' => $kode === 'osm' ? '© OpenStreetMap contributors (ODbL)' : null,
+                ];
+                Cache::put($kunci, $hasil, now()->addDays((int) config('batas_wilayah.cache_hari', 30)));
+
+                return $hasil + ['dari_cache' => false];
+            }
+
+            $rincian[$label] = 'data tidak ditemukan';
+        }
+
+        $ringkas = collect($rincian)->map(fn ($v, $k) => "$k: $v")->implode('; ');
+
+        if ($adaGalat) {
+            throw new BatasWilayahGagal(
+                "Batas kecamatan \"$kecamatan\" belum berhasil diambil. $ringkas. Coba lagi beberapa menit lagi, atau tempel GeoJSON secara manual.",
+                $rincian,
+                502
+            );
+        }
+
+        throw new BatasWilayahGagal(
+            "Kecamatan \"$kecamatan\" tidak ditemukan. $ringkas. Periksa ejaan nama kecamatan dan kota, atau tempel GeoJSON secara manual.",
+            $rincian,
+            404
+        );
+    }
+
+    private function cariBigKecamatan(string $layanan, string $kecamatan, ?string $kota, string $detail): ?array
+    {
+        $url = rtrim((string) config("batas_wilayah.big.$layanan"), '/');
+        $kolom = $this->kolomLayer($url);
+
+        if (! $kolom['kec']) {
+            throw new LogicException('kolom nama kecamatan tidak dikenali di layanan ini, jalankan "php artisan batas:uji" lalu tambahkan nama kolomnya di config/batas_wilayah.php');
+        }
+
+        $nama = $this->bersih($kecamatan, 'kec');
+        $dicoba = [];
+
+        // Dari ketat ke longgar: kecamatan+kota, lalu kecamatan saja
+        foreach ([$kota, null] as $t) {
+            $bagian = ["UPPER({$kolom['kec']}) LIKE '%" . $this->esc($nama) . "%'"];
+            if ($t && $kolom['kota']) {
+                $bagian[] = "UPPER({$kolom['kota']}) LIKE '%" . $this->esc($this->bersih($t, 'kota')) . "%'";
+            }
+            $where = implode(' AND ', $bagian);
+
+            if (isset($dicoba[$where])) {
+                continue;
+            }
+            $dicoba[$where] = true;
+
+            $fc = $this->saring($this->kueriArcgis($url, $where, $detail), $kolom['kec'], $nama);
+            if (! $fc['features']) {
+                continue;
+            }
+
+            // Tanpa filter kota, pastikan hasilnya tidak bercampur dari beberapa kota
+            if ($t === null && $kolom['kota']) {
+                $kunciKota = strtoupper($kolom['kota']);
+                $kotaUnik = collect($fc['features'])
+                    ->map(fn ($f) => array_change_key_case($f['properties'] ?? [], CASE_UPPER)[$kunciKota] ?? null)
+                    ->filter()->unique();
+                if ($kotaUnik->count() > 1) {
+                    throw new LogicException('ada beberapa kecamatan bernama "' . $kecamatan . '" di kota berbeda (' . $kotaUnik->implode(', ') . '), isi kolom kota supaya tepat');
+                }
+            }
+
+            return $fc;
+        }
+
+        return null;
+    }
+
+    private function cariOsmKecamatan(string $kecamatan, ?string $kota, string $detail): ?array
+    {
+        $nama = trim(preg_replace('/^(kecamatan|kec\.?)\s+/i', '', $kecamatan));
+
+        $data = $this->ambil((string) config('batas_wilayah.osm.url'), [
+            'q' => collect(['Kecamatan ' . $nama, $kota, 'Indonesia'])->filter()->implode(', '),
+            'format' => 'jsonv2',
+            'polygon_geojson' => 1,
+            'polygon_threshold' => $this->offset($detail),
+            'limit' => 10,
+            'countrycodes' => 'id',
+            'accept-language' => 'id',
+        ]);
+
+        foreach ($data as $h) {
+            $geo = $h['geojson'] ?? null;
+            if (! in_array($geo['type'] ?? null, ['Polygon', 'MultiPolygon'], true)) {
+                continue;
+            }
+            if (! str_contains(mb_strtolower((string) ($h['name'] ?? '')), mb_strtolower($nama))) {
+                continue;
+            }
+
+            return [
+                'type' => 'FeatureCollection',
+                'features' => [[
+                    'type' => 'Feature',
+                    'properties' => [
+                        'nama' => $h['name'],
+                        'alamat' => $h['display_name'] ?? null,
+                        'sumber' => 'OpenStreetMap',
+                    ],
+                    'geometry' => $geo,
+                ]],
+            ];
+        }
+
+        return null;
+    }
+
+    /* ------------------------------------------------------------------
      |  Pembantu
      * ----------------------------------------------------------------*/
 

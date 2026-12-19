@@ -52,7 +52,7 @@ class FasilitasController extends Controller
     {
         return view('fasilitas', [
             'fasilitas' => Fasilitas::with('wilayah')->latest()->get(),
-            'wilayahs'  => Wilayah::orderBy('nama')->get(),
+           'wilayahs'  => Wilayah::orderBy('kecamatan')->get(),
             'jenisList' => self::JENIS,
             'edit'      => $edit,
         ]);
@@ -63,7 +63,7 @@ class FasilitasController extends Controller
         return $request->validate([
             'nama'       => ['required', 'string', 'max:150'],
             'jenis'      => ['required', 'string', 'max:50'],
-            'wilayah_id' => ['required', 'exists:wilayahs,id'],
+            'wilayah_id' => ['required', 'exists:wilayah,id'],
             'latitude'   => ['nullable', 'numeric', 'between:-90,90'],
             'longitude'  => ['nullable', 'numeric', 'between:-180,180'],
         ], [

@@ -43,7 +43,7 @@ class PetugasController extends Controller
     {
         return view('petugas', [
             'petugas'  => Petugas::with('wilayah')->latest()->get(),
-            'wilayahs' => Wilayah::orderBy('nama')->get(),
+            'wilayahs' => Wilayah::orderBy('kecamatan')->get(),
             'edit'     => $edit,
         ]);
     }
@@ -54,7 +54,7 @@ class PetugasController extends Controller
             'nama'       => ['required', 'string', 'max:100'],
             // 08xxxxxxxxxx, 628xxxxxxxxxx, atau +628xxxxxxxxxx (hanya angka)
             'telepon'    => ['bail', 'required', 'regex:/^(\+62|62|0)8[0-9]{8,12}$/'],
-            'wilayah_id' => ['required', 'exists:wilayahs,id'],
+           'wilayah_id' => ['required', 'exists:wilayah,id'],
         ], [
             'nama.required'       => 'Nama lengkap petugas wajib diisi.',
             'nama.max'            => 'Nama maksimal 100 karakter.',
